@@ -1,0 +1,292 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Staff
+@model StaffDashboardVM
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+}
+
+    <link rel="stylesheet" href="~/css/Staff/Dashboard.css" />
+
+
+<div class="glass-mesh-bg">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+</div>
+
+<div class="dashboard-container">
+    <div class="top-search-bar glass-card">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" placeholder="Tra cứu nhanh mã đơn, khách hàng, vé máy bay (Nhấn Ctrl + K)..." id="globalSearch" />
+        <div class="search-shortcuts">
+            <span class="shortcut-key">Ctrl</span> + <span class="shortcut-key">K</span>
+        </div>
+    </div>
+
+    @if (Model.SystemAlerts != null && Model.SystemAlerts.Any())
+    {
+        <section class="alert-section">
+            @foreach (var alert in Model.SystemAlerts)
+            {
+                <div class="glass-alert alert-@alert.Severity.ToString().ToLower()">
+                    <div class="alert-icon">
+                        <i class="fas @(alert.Severity == AlertSeverity.Critical ? "fa-exclamation-triangle" : "fa-info-circle")"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4 class="text-body-bold">@alert.Title</h4>
+                        <p class="text-caption">@alert.Message</p>
+                    </div>
+                    <span class="alert-time text-caption">@alert.TimeDisplay</span>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="kpi-row">
+        @{
+            var kpis = new[] { Model.KPIs.TodayBookings, Model.KPIs.Revenue, Model.KPIs.NewCustomers, Model.KPIs.CompletionRate };
+        }
+        @foreach (var kpi in kpis)
+        {
+            <div class="kpi-card glass-card">
+                <div class="kpi-header">
+                    <span class="kpi-title text-caption">@kpi.Title</span>
+                    <i class="fas fa-ellipsis-h text-subtle"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-data">
+                        <div class="kpi-value text-h1">@kpi.ValueDisplay</div>
+                        <div class="kpi-delta @(kpi.DeltaPercent >= 0 ? "trend-up" : "trend-down")">
+                            <span class="delta-badge">
+                                <i class="fas @(kpi.DeltaPercent >= 0 ? "fa-arrow-up" : "fa-arrow-down")"></i>
+                                @Math.Abs(kpi.DeltaPercent)%
+                            </span>
+                            <span class="kpi-compare text-caption">@kpi.ComparisonLabel</span>
+                        </div>
+                    </div>
+                    <div class="sparkline-container" data-trend="@string.Join(",", kpi.TrendData)" data-color="@(kpi.DeltaPercent >= 0 ? "success" : "danger")"></div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <div class="dashboard-main-grid">
+        
+        <div class="left-col">
+            
+            <div class="chart-funnel-row">
+                <div class="component-card glass-card chart-card">
+                    <div class="card-header">
+                        <h3 class="text-h3">Tổng quan Doanh thu</h3>
+                        <div class="chart-controls">
+                            <div class="chart-legend">
+                                <span class="legend-item text-caption"><span class="dot rev-dot"></span> Doanh thu</span>
+                                <span class="legend-item text-caption"><span class="dot ord-dot"></span> Đơn hàng</span>
+                            </div>
+                            <div class="time-toggle">
+                                <button class="toggle-btn text-caption">24h</button>
+                                <button class="toggle-btn text-caption active">7 Ngày</button>
+                                <button class="toggle-btn text-caption">30 Ngày</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="native-chart-container"
+                         data-labels="@string.Join(",", Model.MainChart.Labels)"
+                         data-revenue="@string.Join(",", Model.MainChart.RevenueData)"
+                         data-orders="@string.Join(",", Model.MainChart.OrdersData)">
+                    </div>
+                </div>
+
+                <div class="component-card glass-card funnel-card">
+                    <div class="card-header">
+                        <h3 class="text-h3">Phễu chuyển đổi</h3>
+                        <span class="conversion-rate-badge text-caption">@Model.SalesFunnel.OverallConversionRate% CR</span>
+                    </div>
+                    <div class="vertical-funnel-container">
+                        @{
+                            double searchToBook = Model.SalesFunnel.Searched > 0 ? (Model.SalesFunnel.Booked * 100.0 / Model.SalesFunnel.Searched) : 0;
+                            double bookToPaid = Model.SalesFunnel.Booked > 0 ? (Model.SalesFunnel.Paid * 100.0 / Model.SalesFunnel.Booked) : 0;
+                            double paidToTicket = Model.SalesFunnel.Paid > 0 ? (Model.SalesFunnel.Ticketed * 100.0 / Model.SalesFunnel.Paid) : 0;
+                        }
+                        <div class="v-funnel-step primary-step">
+                            <div class="step-label">Lượt tìm kiếm</div>
+                            <div class="step-value">@Model.SalesFunnel.Searched</div>
+                        </div>
+                        <div class="v-funnel-drop"><i class="fas fa-long-arrow-alt-down"></i> Tỉ lệ giữ: @Math.Round(searchToBook, 1)%</div>
+                        
+                        <div class="v-funnel-step secondary-step">
+                            <div class="step-label">Tạo đơn vé</div>
+                            <div class="step-value">@Model.SalesFunnel.Booked</div>
+                        </div>
+                        <div class="v-funnel-drop"><i class="fas fa-long-arrow-alt-down"></i> Tỉ lệ giữ: @Math.Round(bookToPaid, 1)%</div>
+                        
+                        <div class="v-funnel-step tertiary-step">
+                            <div class="step-label">Đã thanh toán</div>
+                            <div class="step-value">@Model.SalesFunnel.Paid</div>
+                        </div>
+                        <div class="v-funnel-drop"><i class="fas fa-long-arrow-alt-down"></i> Tỉ lệ xuất: @Math.Round(paidToTicket, 1)%</div>
+                        
+                        <div class="v-funnel-step success-step">
+                            <div class="step-label">Xuất vé T.Công</div>
+                            <div class="step-value">@Model.SalesFunnel.Ticketed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="component-card glass-card table-card">
+                <div class="card-header">
+                    <h3 class="text-h3">Giao dịch gần đây (SLA)</h3>
+                    <a href="/Staff/OrderManagement/Index" class="btn-link text-body-bold">Xem toàn bộ</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="booking-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Hành trình</th>
+                                <th>Giá trị</th>
+                                <th>Trạng thái</th>
+                                <th class="text-center">Thao tác nhanh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentBookings != null && Model.RecentBookings.Any())
+                            {
+                                foreach (var booking in Model.RecentBookings)
+                                {
+                                    <tr class="actionable-row" data-id="@booking.Code" data-type="Order">
+                                        <td>
+                                            <div class="text-body-bold">@booking.Code</div>
+                                            <div class="text-caption text-subtle mt-4">@booking.TimeDisplay</div>
+                                        </td>
+                                        <td>
+                                            <div class="customer-name text-body-bold">
+                                                @booking.CustomerName
+                                                @if (booking.CustType == CustomerType.VIP)
+                                                {
+                                                    <span class="vip-tag">VIP</span>
+                                                }
+                                            </div>
+                                            <div class="text-caption text-subtle mt-4">Tạo bởi: @booking.AgentName</div>
+                                        </td>
+                                        <td class="text-body">@booking.Itinerary</td>
+                                        <td class="text-body-bold text-primary">@booking.FormattedPrice</td>
+                                        <td>
+                                            <div class="badge-group">
+                                                <span class="status-badge status-@booking.Status.ToString().ToLower()">@booking.Status</span>
+                                                <span class="pay-badge pay-@booking.PaymentState.ToString().ToLower()">@booking.PaymentState</span>
+                                            </div>
+                                        </td>
+                                        <td class="row-actions-cell">
+                                            <div class="row-actions">
+                                                <button class="action-btn" title="Xem chi tiết" onclick="window.location.href='/Staff/OrderManagement/Detail/@booking.Code'"><i class="fas fa-eye"></i></button>
+                                                <button class="action-btn" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
+                                                <button class="action-btn" title="In vé"><i class="fas fa-print"></i></button>
+                                                <button class="action-btn danger-btn" title="Hoàn vé"><i class="fas fa-undo"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <i class="fas fa-box-open text-h1 text-subtle"></i>
+                                        <p class="text-body mt-8">Chưa có giao dịch phát sinh.</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            
+            <div class="component-card glass-card workflow-card">
+                <div class="card-header">
+                    <h3 class="text-h3">Nghiệp vụ cốt lõi</h3>
+                </div>
+                <div class="workflow-grid">
+                    @foreach (var action in Model.QuickActions)
+                    {
+                        <button class="workflow-btn @(action.IsPrimary ? "btn-primary-dominant" : "btn-secondary-outline")" onclick="window.location.href='@action.ActionUrl'">
+                            <i class="@action.IconClass"></i>
+                            <span>@action.Title</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="component-card glass-card attendance-widget">
+                <div class="card-header">
+                    <h3 class="text-h3">Ca làm việc</h3>
+                    <span class="status-badge status-@Model.Attendance.Status.ToString().ToLower()">@Model.Attendance.Status</span>
+                </div>
+                <div class="attendance-content mt-16">
+                    <div class="shift-context mb-16 text-caption text-subtle flex-between">
+                        <span>Giờ chuẩn: 08:00 - 17:00</span>
+                        <span>Thực tế: <strong class="text-main">@Model.Attendance.TotalHours h</strong></span>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline-bar">
+                            <div class="marker in-marker" data-time="@(Model.Attendance.CheckInTime?.ToString(@"hh\:mm") ?? "00:00")">
+                                <div class="dot"></div>
+                                <span class="text-caption">@Model.Attendance.CheckInDisplay</span>
+                            </div>
+                            @if (Model.Attendance.CheckOutTime.HasValue)
+                            {
+                                <div class="marker out-marker" data-time="@Model.Attendance.CheckOutTime.Value.ToString(@"hh\:mm")">
+                                    <div class="dot"></div>
+                                    <span class="text-caption">@Model.Attendance.CheckOutDisplay</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="component-card glass-card activity-card">
+                <div class="card-header">
+                    <h3 class="text-h3">Nhật ký hoạt động</h3>
+                </div>
+                <div class="activity-feed-grouped mt-16">
+                    @if (Model.GroupedActivities != null && Model.GroupedActivities.Any())
+                    {
+                        foreach (var group in Model.GroupedActivities)
+                        {
+                            <div class="activity-group">
+                                <div class="group-label text-caption">@group.Key</div>
+                                @foreach (var activity in group.Value)
+                                {
+                                    <div class="feed-item actionable-row" data-id="@activity.EntityId" data-type="@activity.EntityType">
+                                        <div class="feed-icon icon-@activity.IconType.ToString().ToLower()">
+                                            <i class="fas fa-circle"></i>
+                                        </div>
+                                        <div class="feed-content">
+                                            <p class="feed-desc text-body-bold">@activity.ActionDescription</p>
+                                            <span class="feed-time text-caption">@activity.TimeDisplay</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state"><p class="text-body text-subtle">Chưa có hoạt động.</p></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="chart-tooltip" class="glass-tooltip"></div>
+
+@section Scripts {
+    <script src="~/js/Staff/Dashboard.js"></script>
+}

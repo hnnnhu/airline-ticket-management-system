@@ -1,0 +1,137 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.RolePermissionVM
+@{
+    Layout = "~/Views/Admin/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý phân quyền";
+}
+
+<link rel="stylesheet" href="~/css/Admin/PhanQuyen.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <div class="permission-wrapper">
+        <div class="glass-header">
+            <div class="header-content">
+                <div class="icon-box">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="title-area">
+                    <h1>Phân quyền hệ thống</h1>
+                    <p>Thiết lập quyền truy cập cho từng vai trò trong hệ thống Airline Ticket</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="location.reload()">
+                    <i class="fa-solid fa-rotate-left"></i> Hoàn tác
+                </button>
+                <button class="btn btn-primary" onclick="savePermissions()" id="btnSave">
+                    <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <aside class="role-sidebar">
+                <div class="sidebar-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Tìm kiếm vai trò..." onkeyup="filterRoles(this)">
+                </div>
+            
+                <div class="role-list-wrapper">
+                    <ul class="role-list" id="roleSelector">
+                        @foreach (var role in Model.Roles)
+                        {
+                            <li class="role-item @(role.Id == Model.SelectedRoleId ? "active" : "")"
+                                data-id="@role.Id">
+                                <div class="role-info" onclick="selectRole(@role.Id)">
+                                    <span class="role-icon"><i class="fa-solid fa-user-gear"></i></span>
+                                    <span class="role-name">@role.Name</span>
+                                </div>
+                            
+                                @if (!role.IsSystemRole)
+                                {
+                                    <i class="fa-solid fa-trash-can btn-delete-role" onclick="deleteRole(@role.Id, '@role.Name')"></i>
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-chevron-right arrow" onclick="selectRole(@role.Id)"></i>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <button class="btn btn-add-role" onclick="addNewRole()">
+                    <i class="fa-solid fa-plus"></i> Thêm vai trò mới
+                </button>
+            </aside>
+
+            <section class="permission-content">
+                <input type="hidden" id="currentRoleId" value="@Model.SelectedRoleId" />
+            
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <div class="col-name">Chức năng hệ thống (@Model.SelectedRoleInfo?.Name)</div>
+                        <div class="col-action">Xem</div>
+                        <div class="col-action">Thêm</div>
+                        <div class="col-action">Sửa</div>
+                        <div class="col-action">Xóa</div>
+                    </div>
+
+                    <div class="matrix-body" id="permissionMatrix">
+                        @foreach (var group in Model.PermissionGroups)
+                        {
+                            <div class="permission-group">
+                                <div class="group-title" onclick="toggleGroup(this)">
+                                    <div class="group-title-left">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                        <span>@group.GroupName</span>
+                                    </div>
+                                    <div class="group-controls">
+                                        <span class="btn-check-all" onclick="toggleAllInGroup(this, event)">Chọn tất cả</span>
+                                    </div>
+                                </div>
+                            
+                                <div class="group-items">
+                                    @foreach (var p in group.Permissions)
+                                    {
+                                        <div class="permission-row" data-func-id="@p.FunctionId">
+                                            <div class="func-info">
+                                                <span class="func-dot"></span>
+                                                @p.FunctionName
+                                            </div>
+                                        
+                                            <div class="action-cell">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="cb-view" @(p.CanView ? "checked" : "")>
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                            <div class="action-cell">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="cb-create" @(p.CanCreate ? "checked" : "")>
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                            <div class="action-cell">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="cb-update" @(p.CanUpdate ? "checked" : "")>
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                            <div class="action-cell">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="cb-delete" @(p.CanDelete ? "checked" : "")>
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="~/js/Admin/PhanQuyen/PhanQuyen.js"></script>

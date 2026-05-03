@@ -1,0 +1,620 @@
+﻿/* ==========================================================================
+   ORDER MANAGEMENT - GLASSMORPHISM ENTERPRISE UI
+   ========================================================================== */
+:root {
+    /* Brand Colors */
+    --primary: #4F46E5;
+    --primary-hover: #4338CA;
+    --primary-glow: rgba(79, 70, 229, 0.4);
+    /* Semantic Colors (Glass style) */
+    --success-bg: rgba(16, 185, 129, 0.15);
+    --success-text: #059669;
+    --success-border: #10B981;
+    --warning-bg: rgba(245, 158, 11, 0.15);
+    --warning-text: #D97706;
+    --warning-border: #F59E0B;
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --danger-text: #DC2626;
+    --danger-border: #EF4444;
+    --blue-bg: rgba(56, 189, 248, 0.15);
+    --blue-text: #0284C7;
+    --blue-border: #38BDF8;
+    /* Glassmorphism Variables */
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-shadow: 0 8px 32px -4px rgba(31, 38, 135, 0.08);
+    /* Typography & Spacing */
+    --text-main: #1E293B;
+    --text-sub: #64748B;
+    --text-muted: #94A3B8;
+    --radius: 12px;
+}
+
+body {
+    /* Đảm bảo body có background mesh gradient ở Layout cha */
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.om-dashboard {
+    padding: 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* === Header === */
+.om-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.om-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.om-subtitle {
+    color: var(--text-sub);
+    font-size: 14px;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+.om-header-right {
+    display: flex;
+    gap: 12px;
+}
+
+.om-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.om-btn-gradient {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+    .om-btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px var(--primary-glow);
+        background: var(--primary-hover);
+        color: white;
+    }
+
+.om-btn-outline {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    backdrop-filter: blur(8px);
+}
+
+    .om-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+.sticky-cta {
+    position: sticky;
+    top: 20px;
+    z-index: 10;
+}
+
+/* === Toolbar (Search & Filter) === */
+.om-toolbar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.om-search {
+    flex: 1;
+    position: relative;
+    min-width: 300px;
+}
+
+    .om-search input {
+        width: 100%;
+        padding: 12px 16px 12px 40px;
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(8px);
+        transition: all 0.3s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        box-sizing: border-box;
+        color: var(--text-main);
+    }
+
+        .om-search input:focus {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-sub);
+}
+
+.om-select {
+    padding: 12px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(8px);
+    color: var(--text-main);
+    outline: none;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    min-width: 160px;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+    .om-select:hover, .om-select:focus {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: var(--primary);
+    }
+
+/* === Card Grid (Glassmorphism) === */
+.om-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+}
+
+.om-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    border-left: 4px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--glass-shadow);
+    box-sizing: border-box;
+}
+
+    .om-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 32px -4px rgba(31, 38, 135, 0.12);
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .om-card.status-Green {
+        border-left-color: var(--success-border);
+    }
+
+    .om-card.status-Yellow {
+        border-left-color: var(--warning-border);
+    }
+
+    .om-card.status-Red {
+        border-left-color: var(--danger-border);
+    }
+
+    .om-card.status-Blue {
+        border-left-color: var(--blue-border);
+    }
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.order-code {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+    .badge.Green {
+        background: var(--success-bg);
+        color: var(--success-text);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .badge.Yellow {
+        background: var(--warning-bg);
+        color: var(--warning-text);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .badge.Red {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .badge.Blue {
+        background: var(--blue-bg);
+        color: var(--blue-text);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+.route {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.route-icon {
+    color: var(--primary);
+    font-size: 16px;
+    opacity: 0.8;
+}
+
+.airline {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* Khối thông tin khách hàng nhúng trong thẻ mờ */
+.customer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.customer-name {
+    margin: 0;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.customer-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-sub);
+}
+
+.flight-date {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.card-divider {
+    border-top: 1px dashed rgba(0, 0, 0, 0.1);
+    margin: 0 -20px 16px;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.arrow-indicator {
+    font-size: 18px;
+    color: var(--primary);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: 0.3s;
+}
+
+.om-card:hover .arrow-indicator {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Quick Actions Hover trên Card */
+.quick-actions {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: none;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 6px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+}
+
+.om-card:hover .quick-actions {
+    display: flex;
+    animation: fadeUp 0.2s;
+}
+
+.quick-btn {
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+    .quick-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.05);
+    }
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* === Drawer Overlay (Kính mờ) === */
+.om-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.2);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+}
+
+    .om-drawer-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+/* === Drawer Panel (Kính mờ) === */
+.om-drawer {
+    position: fixed;
+    top: 0;
+    right: -600px;
+    width: 100%;
+    max-width: 520px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-left: 1px solid var(--glass-border);
+    z-index: 1000;
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+    .om-drawer.open {
+        right: 0;
+    }
+
+#drawerContent {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.drawer-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: rgba(255, 255, 255, 0.4);
+    box-sizing: border-box;
+}
+
+.drawer-body {
+    padding: 32px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.drawer-footer {
+    padding: 20px 32px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    background: rgba(255, 255, 255, 0.6);
+    box-sizing: border-box;
+}
+
+.info-box {
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.5);
+    box-sizing: border-box;
+    word-break: break-word;
+}
+
+.section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+/* Timeline UI */
+.timeline {
+    border-left: 2px solid rgba(0, 0, 0, 0.1);
+    margin-left: 10px;
+    padding-left: 24px;
+    list-style: none;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--text-sub);
+}
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -31px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        background: white;
+        border: 2px solid rgba(0, 0, 0, 0.2);
+        border-radius: 50%;
+        box-sizing: border-box;
+    }
+
+    .timeline-item.active::before {
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+.om-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-sub);
+    grid-column: 1/-1;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    border-radius: var(--radius);
+    border: 1px dashed var(--glass-border);
+}
+
+/* === Pagination UI === */
+.om-pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding-bottom: 20px;
+}
+
+.page-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(8px);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+    .page-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.page-info {
+    font-size: 14px;
+    color: var(--text-sub);
+    font-weight: 500;
+}
+
+.current-page {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 15px;
+    background: rgba(79, 70, 229, 0.1);
+    padding: 4px 8px;
+    border-radius: 6px;
+}

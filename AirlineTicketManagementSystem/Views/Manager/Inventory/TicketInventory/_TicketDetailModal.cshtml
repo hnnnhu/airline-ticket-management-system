@@ -1,0 +1,154 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Inventory.TicketInventoryViewModel.TicketDetailViewModel
+@{
+    // Xử lý chuỗi an toàn để tránh lỗi 500 khi Render View
+    var routeParts = (Model.Route ?? "").Split(new[] { "->" }, StringSplitOptions.None);
+    var departurePoint = routeParts.Length > 0 ? routeParts[0].Trim() : "N/A";
+    var arrivalPoint = routeParts.Length > 1 ? routeParts[1].Trim() : "N/A";
+}
+
+<div class="enterprise-modal-overlay show" id="ticketModalOverlay" onclick="InventoryApp.closeModal()">
+    <div class="enterprise-modal-content" onclick="event.stopPropagation()">
+        
+        <div class="modal-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-ticket-alt text-primary" style="font-size: 1.5rem;"></i>
+                <h4 class="mb-0 font-weight-bold" style="margin: 0;">Mã vé: @Model.PNR</h4>
+            </div>
+            <button class="btn-close-custom" onclick="InventoryApp.closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="modal-body ticket-detail-grid">
+            <div class="detail-left">
+                <div class="info-card">
+                    <div class="card-title-sm"><i class="fas fa-user-circle"></i> Thông tin hành khách</div>
+                    <div class="card-body-sm form-grid">
+                        <div class="form-group">
+                            <label class="text-muted small mb-0">Họ và tên</label>
+                            <p class="font-weight-bold mb-2">@Model.PassengerName</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="text-muted small mb-0">Liên hệ</label>
+                            <p class="mb-2">@Model.ContactInfo</p>
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <span class="badge-soft badge-neutral"><i class="fas fa-suitcase"></i> Hành lý: @Model.BaggageAllowance kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-3">
+                    <div class="card-title-sm justify-content-between">
+                        <span><i class="fas fa-plane-departure"></i> Hành trình bay</span>
+                        <button class="btn-action" onclick="InventoryApp.openAirlineDrawer(@(Model.AirlineCard?.AirlineId ?? 0))">
+                            <i class="fas fa-external-link-alt"></i> @(Model.AirlineCard?.AirlineName ?? "N/A")
+                        </button>
+                    </div>
+                    <div class="card-body-sm flight-route-box mt-3">
+                        <div class="route-point text-center">
+                            <div class="time font-weight-bold text-lg">@Model.Departure.ToString("HH:mm")</div>
+                            <div class="date small text-muted">@Model.Departure.ToString("dd/MM/yyyy")</div>
+                            <div class="airport font-weight-bold mt-1 text-primary">@departurePoint</div>
+                        </div>
+                        <div class="route-duration text-center">
+                            <div class="text-muted small">@Model.FlightNumber • @Model.SeatClass</div>
+                            <div class="line-plane"><i class="fas fa-plane text-primary"></i></div>
+                            <div class="text-muted small text-success">Bay thẳng</div>
+                        </div>
+                        <div class="route-point text-center">
+                            <div class="time font-weight-bold text-lg">@Model.Arrival.ToString("HH:mm")</div>
+                            <div class="date small text-muted">@Model.Arrival.ToString("dd/MM/yyyy")</div>
+                            <div class="airport font-weight-bold mt-1 text-primary">@arrivalPoint</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-3">
+                    <div class="card-title-sm"><i class="fas fa-history"></i> Lịch sử thao tác</div>
+                    <div class="card-body-sm timeline-container mt-3">
+                        @if (Model.AuditLog != null && Model.AuditLog.Any())
+                        {
+                            foreach (var log in Model.AuditLog)
+                            {
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <div class="d-flex justify-content-between">
+                                            <strong class="text-primary">@log.Action</strong>
+                                            <span class="text-muted small">@log.Timestamp.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <div class="small mt-1">Thực hiện bởi: <b>@log.PerformedBy</b></div>
+                                        @if (!string.IsNullOrEmpty(log.Notes))
+                                        {
+                                            <div class="text-muted small mt-1"><i>@log.Notes</i></div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">Chưa có dữ liệu lịch sử.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-right">
+                <div class="info-card bg-light-blue">
+                    <div class="card-title-sm"><i class="fas fa-file-invoice-dollar"></i> Tổng quan thanh toán</div>
+                    <div class="card-body-sm">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Giá vé gốc:</span>
+                            <span class="font-weight-bold">@Model.BaseFare.ToString("N0") ₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Thuế & Phí:</span>
+                            <span class="font-weight-bold">@Model.TaxAndFees.ToString("N0") ₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Khuyến mãi:</span>
+                            <span class="font-weight-bold">- @Model.DiscountAmount.ToString("N0") ₫</span>
+                        </div>
+                        <hr class="my-3" style="border-top: 1px dashed var(--border-base);" />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="font-weight-bold">Tổng thu:</span>
+                            <span class="text-primary font-weight-bold text-lg" style="font-size: 1.4rem;">@Model.TotalPaid.ToString("N0") ₫</span>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <span class="badge-soft badge-success w-100 justify-content-center py-2 text-lg">
+                                <i class="fas fa-check-circle"></i> @Model.PaymentMethod
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-3 action-panel">
+                    <div class="card-title-sm"><i class="fas fa-cogs"></i> Thao tác quản lý</div>
+                    <div class="card-body-sm d-flex flex-column gap-2 mt-3">
+                        <button class="btn btn-primary w-100 justify-content-center" @(!Model.CanIssueTicket ? "disabled" : "")>
+                            <i class="fas fa-print"></i> Xuất vé
+                        </button>
+                        <button class="btn btn-outline w-100 justify-content-center" @(!Model.CanChangeFlight ? "disabled" : "")>
+                            <i class="fas fa-exchange-alt"></i> Đổi chuyến bay
+                        </button>
+                        <button class="btn btn-outline w-100 justify-content-center text-warning" style="border-color: var(--warning-border);" @(!Model.CanRefund ? "disabled" : "")>
+                            <i class="fas fa-undo"></i> Hoàn tiền
+                        </button>
+                        <button class="btn btn-outline w-100 justify-content-center text-danger" style="border-color: var(--danger-border);"
+                            @(!Model.CanCancel ? "disabled" : "")
+                                onclick="InventoryApp.cancelTicket(@Model.MaVeKhachHang, '@Model.PNR', @(Model.CanCancel ? "true" : "false"))">
+                            <i class="fas fa-ban"></i> Hủy vé
+                        </button>
+                    </div>
+                    @if (!Model.CanCancel && !Model.CanIssueTicket && !Model.CanRefund)
+                    {
+                        <div class="mt-3 text-center text-warning small p-2" style="background: var(--warning-bg); border-radius: 6px;">
+                            <i class="fas fa-info-circle"></i> Vé đã xử lý xong, không thể thay đổi.
+                        </div>
+                    }
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>

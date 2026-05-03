@@ -1,0 +1,191 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.HR
+@using AirlineTicketManagementSystem.Enums
+@model PositionPageVM
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý chức vụ";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Manager/HR/Position.css">
+
+    <div class="page-header">
+        <div class="header-title-group">
+            <h1 class="fw-bold text-main m-0 fs-24">Quản lý Chức vụ</h1>
+
+        </div>
+    
+       
+    </div>
+        <div class="ui-card p-0">
+            <div class="filter-bar">
+                <form id="filterForm" method="get" action="@Url.Action("Index")" class="filter-wrapper">
+                    <div class="filter-controls">
+                        <div class="input-icon" style="flex: 1; min-width: 250px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" name="Keyword" class="form-control" placeholder="Tìm kiếm chức vụ (vd: Điều hành bay)..." value="@Model.Filter.Keyword">
+                        </div>
+            
+                        <div class="input-icon" style="width: 180px;">
+                            <i class="fas fa-filter"></i>
+                            <select name="LoaiVaiTro" class="form-select has-icon" onchange="this.form.submit()">
+                                <option value="">Loại: Tất cả</option>
+                                <option value="1" selected="@(Model.Filter.LoaiVaiTro == 1)">Quản trị viên</option>
+                                <option value="2" selected="@(Model.Filter.LoaiVaiTro == 2)">Quản lý</option>
+                                <option value="4" selected="@(Model.Filter.LoaiVaiTro == 4)">Nhân viên</option>
+                            </select>
+                        </div>
+
+                        <div class="input-icon" style="width: 180px;">
+                            <i class="fas fa-layer-group"></i>
+                            <select name="TrangThai" class="form-select has-icon" onchange="this.form.submit()">
+                                <option value="">Trạng thái: Tất cả</option>
+                                <option value="@((int)TrangThaiVaiTro.HoatDong)" selected="@(Model.Filter.TrangThai == TrangThaiVaiTro.HoatDong)">🟢 Đang hoạt động</option>
+                                <option value="@((int)TrangThaiVaiTro.NgungHoatDong)" selected="@(Model.Filter.TrangThai == TrangThaiVaiTro.NgungHoatDong)">⚪ Ngưng hoạt động</option>
+                            </select>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.Filter.Keyword) || Model.Filter.TrangThai != null || Model.Filter.LoaiVaiTro != null)
+                        {
+                            <a href="@Url.Action("Index")" class="btn-custom btn-icon-only" title="Xóa bộ lọc">
+                                <i class="fas fa-redo-alt text-sub"></i>
+                            </a>
+                        }
+                    </div>
+        
+                    <div class="action-group">
+                        <button type="button" class="btn-custom btn-primary shadow-sm" onclick="positionManager.openCreateModal()">
+                            <i class="fas fa-plus"></i> Tạo chức vụ
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px; padding-left: 24px;"><input type="checkbox" class="form-check-input" id="checkAll"></th>
+                        <th style="width: 280px;">Tên Chức vụ</th>
+                        <th>Phân loại</th>
+                        <th class="text-center">Số Nhân sự</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right" style="width: 120px; padding-right: 24px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.IsEmpty)
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr onclick="positionManager.loadDetail(@item.Id)">
+                                <td style="padding-left: 24px;" onclick="event.stopPropagation()">
+                                    <input type="checkbox" class="form-check-input row-checkbox" value="@item.Id">
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-main fs-14">@item.TenVaiTro</div>
+                                    @if (!string.IsNullOrEmpty(item.MoTa))
+                                    {
+                                        <div class="text-sub fs-12 text-truncate mt-1" style="max-width: 240px;">@item.MoTa</div>
+                                    }
+                                </td>
+                                <td><span class="badge-role">@item.LoaiLabel</span></td>
+                                <td class="text-center">
+                                    @if (item.CoNhanVien)
+                                    {
+                                        <span class="count-badge shadow-sm"><i class="fas fa-users me-1 text-primary"></i> @item.SoNhanVien</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-sub fs-13">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.TrangThai == TrangThaiVaiTro.HoatDong)
+                                    {
+                                        <span class="badge badge-active"><i class="fas fa-circle fs-12"></i> Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-inactive"><i class="fas fa-circle fs-12"></i> Inactive</span>
+                                    }
+                                </td>
+                                <td style="padding-right: 24px;" onclick="event.stopPropagation()">
+                                    <div class="row-actions">
+                                        <button class="btn-action edit" title="Chỉnh sửa" onclick="positionManager.openEditModal(@item.Id, '@item.TenVaiTro', '@item.MoTa', @((int)item.TrangThai), @item.LoaiVaiTro)"><i class="fas fa-edit"></i></button>
+                                        <button class="btn-action delete" title="Ngưng sử dụng" onclick="positionManager.deletePosition(@item.Id, '@item.TenVaiTro', @item.SoNhanVien)"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fas fa-inbox text-sub mb-3" style="font-size: 32px; opacity: 0.5;"></i>
+                                <div class="fw-medium text-main">Không có dữ liệu phù hợp</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="overlay" id="mainOverlay" onclick="positionManager.closeAll()"></div>
+
+    <div id="sidePanel" class="side-panel">
+        <div class="side-panel-header">
+            <h4 class="m-0 fw-bold fs-16">Chi tiết chức vụ</h4>
+            <button type="button" class="btn-action" onclick="positionManager.closeAll()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="detailContent" class="side-panel-body p-0"></div>
+    </div>
+
+    <div class="modal-saas" id="positionModal">
+        <div class="modal-header">
+            <h4 class="m-0 fw-bold fs-18" id="modalTitle">Tạo chức vụ mới</h4>
+            <button type="button" class="btn-action" onclick="positionManager.closeAll()"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="positionForm" onsubmit="positionManager.savePosition(event)">
+            <div class="modal-body">
+                <input type="hidden" id="form_Id" name="Id">
+                <div class="form-group mb-3">
+                    <label class="fw-medium text-main fs-13 mb-2">Tên chức vụ <span class="text-danger">*</span></label>
+                    <input type="text" id="form_TenVaiTro" name="TenVaiTro" class="form-control" placeholder="Ví dụ: Trưởng phòng Bán vé..." required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="mb-3">
+                    <div class="form-group">
+                        <label class="fw-medium text-main fs-13 mb-2">Phân loại <span class="text-danger">*</span></label>
+                        <select id="form_LoaiVaiTro" name="LoaiVaiTro" class="form-select" required>
+                            <option value="1">Quản trị viên</option>
+                            <option value="2">Quản lý</option>
+                            <option value="4" selected>Nhân viên</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="fw-medium text-main fs-13 mb-2">Trạng thái</label>
+                        <select id="form_TrangThai" name="TrangThai" class="form-select" required>
+                            <option value="@((int)TrangThaiVaiTro.HoatDong)">Đang hoạt động</option>
+                            <option value="@((int)TrangThaiVaiTro.NgungHoatDong)">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="fw-medium text-main fs-13 mb-2">Mô tả nhiệm vụ</label>
+                    <textarea id="form_MoTa" name="MoTa" class="form-control" rows="3" placeholder="Ghi chú thêm về vai trò này trong hệ thống..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn-custom btn-outline" onclick="positionManager.closeAll()">Hủy</button>
+                <button type="submit" id="btnSavePosition" class="btn-custom btn-primary">
+                    <i class="fas fa-check me-1"></i> <span id="saveText">Lưu dữ liệu</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="~/js/Manager/HR/Position.js"></script>
+    }

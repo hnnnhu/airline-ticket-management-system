@@ -1,0 +1,138 @@
+﻿@model List<AirlineTicketManagementSystem.ViewModels.Staff.PromotionCardVM>
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Tra Cứu Khuyến Mãi CRM";
+}
+
+@Html.AntiForgeryToken()
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Staff/Customer/PromotionLookup.css">
+
+    <div class="crm-wrapper">
+        <div class="crm-grid">
+
+            <div class="crm-panel panel-left">
+                <h2 class="panel-title">Khách hàng</h2>
+
+                <div class="search-group mb-24">
+                    <input type="number" id="txtCustomerId" class="crm-input" placeholder="Nhập ID (VD: 1)..." onkeypress="handleEnter(event, loadCustomerContext)">
+                    <button class="crm-btn crm-btn-primary" onclick="loadCustomerContext()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+
+                <div id="customerEmpty" class="empty-state-subtle">
+                    <div class="empty-icon-small"><i class="fa-solid fa-id-card"></i></div>
+                    <p>Nhập ID để tải ngữ cảnh<br />khách hàng</p>
+                </div>
+
+                <div id="customerContextLoader" class="loader-container" style="display: none;">
+                    <div class="skeleton-avatar mx-auto mb-16"></div>
+                    <div class="skeleton-line w-75 mx-auto mb-8"></div>
+                    <div class="skeleton-line w-50 mx-auto"></div>
+                </div>
+
+                <div id="customerContextView" style="display: none;">
+                    <div class="customer-snapshot">
+                        <img src="" id="cusAvatar" class="customer-avatar" alt="Avatar">
+                        <h3 class="customer-name" id="lblCusName">--</h3>
+                        <span class="badge" id="lblCusTier">--</span>
+    
+                        <div class="customer-metrics mt-16">
+                            <div class="metric-item">
+                                <span class="metric-label">LTV (Tổng chi)</span>
+                                <span class="metric-value tabular-nums font-bold text-primary" id="lblCusLTV">0đ</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Mua gần nhất</span>
+                                <span class="metric-value tabular-nums" id="lblCusLast">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-suggestion-zone mt-24">
+                        <h4 class="zone-title text-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Gợi ý</h4>
+                        <div id="aiRecommendations" class="ai-list mt-12"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="crm-panel panel-center">
+                <div class="glass-header mb-24">
+                    <div class="panel-header-flex mb-16">
+                        <h2 class="panel-title m-0">Kho Khuyến Mãi</h2>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-item filter-search relative">
+                            <i class="fa-solid fa-search filter-icon"></i>
+                            <input type="text" id="txtSearchPromo" class="crm-input pl-36" placeholder="Tìm tên, nội dung ưu đãi..." onkeyup="debounceSearch()">
+                        </div>
+                        <div class="filter-item filter-status">
+                            <select id="ddlStatus" class="crm-input" onchange="searchPromotions()">
+                                <option value="Đang áp dụng">Đang áp dụng</option>
+                                <option value="Đã kết thúc">Đã kết thúc</option>
+                                <option value="">Tất cả trạng thái</option>
+                            </select>
+                        </div>
+                        <div class="filter-item filter-date">
+                            <input type="date" id="txtDate" class="crm-input text-secondary" onchange="searchPromotions()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="promoListLoader" class="loader-container" style="display: none;">
+                    <div class="skeleton-card mb-16"></div>
+                    <div class="skeleton-card mb-16"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+
+                <div id="promoListContainer" class="promo-grid">
+                </div>
+            </div>
+
+            <div class="crm-panel panel-right">
+                <h2 class="panel-title">Chi tiết & Logic</h2>
+
+                <div id="promoDetailEmpty" class="empty-state-subtle fill-height">
+                    <div class="empty-icon-small"><i class="fa-solid fa-bolt"></i></div>
+                    <p>Chọn một khuyến mãi để<br />phân tích logic điều kiện</p>
+                </div>
+
+                <div id="promoDetailLoader" class="loader-container mt-40" style="display: none;">
+                    <i class="fa-solid fa-circle-notch fa-spin text-primary" style="font-size: 24px;"></i>
+                </div>
+
+                <div id="promoDetailView" style="display: none;">
+                    <div class="detail-header mb-24">
+                        <h3 id="dtlName" class="detail-title text-main">--</h3>
+                        <div class="detail-meta mt-8">
+                            <span id="dtlStatus" class="badge">--</span>
+                            <span class="detail-countdown text-secondary ml-8"><i class="fa-regular fa-clock"></i> <span id="dtlCountdown" class="tabular-nums font-bold"></span></span>
+                        </div>
+                    </div>
+
+                    <div class="rule-engine-zone">
+                        <h4 class="zone-title text-main mb-12">Logic áp dụng</h4>
+                        <div id="dtlRulesContainer" class="rule-container"></div>
+                    </div>
+
+                    <div class="validation-zone mt-32">
+                        <h4 class="zone-title text-main mb-12"><i class="fa-solid fa-microchip text-warning"></i> Kiểm tra Real-time</h4>
+                        <div class="validation-card bg-white p-16 border-radius-12 soft-shadow">
+                            <label class="input-label text-xs font-bold text-secondary mb-8 d-block">MÃ CHUYẾN BAY (GIỎ HÀNG):</label>
+                            <div class="search-group mb-16">
+                                <input type="number" id="txtTestFlight" class="crm-input" placeholder="VD: 15" onkeypress="handleEnter(event, validatePromo)">
+                                <button class="crm-btn crm-btn-secondary" onclick="validatePromo()">Check</button>
+                            </div>
+                            <div id="validationResult" class="validation-result mt-12"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="~/js/Staff/Customer/PromotionLookup.js"></script>

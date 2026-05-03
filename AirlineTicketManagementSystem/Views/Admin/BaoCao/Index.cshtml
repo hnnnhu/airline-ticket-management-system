@@ -1,0 +1,125 @@
+﻿@{
+    Layout = "~/Views/Admin/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "Báo cáo & Thống kê";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Admin/BaoCao.css" asp-append-version="true">
+
+    <div class="saas-report-container">
+        <div class="report-header">
+            <div class="header-title">
+                <h2>Báo cáo & Thống kê hệ thống</h2>
+                <p>Phân tích dữ liệu kinh doanh, kho vé và nhân sự</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="exportExcel()">
+                    <i class="fa-solid fa-file-excel"></i> Xuất Excel
+                </button>
+                <button class="btn btn-primary" onclick="loadData()">
+                    <i class="fa-solid fa-rotate-right"></i> Làm mới
+                </button>
+            </div>
+        </div>
+
+        <div class="report-tabs">
+            <button class="tab-btn active" data-tab="tickets" onclick="switchTab('tickets')">
+                <i class="fa-solid fa-ticket"></i> Vé & Doanh thu
+            </button>
+            <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">
+                <i class="fa-solid fa-boxes-stacked"></i> Lịch sử Xuất - Nhập
+            </button>
+            <button class="tab-btn" data-tab="payroll" onclick="switchTab('payroll')">
+                <i class="fa-solid fa-users-gear"></i> Nhân sự & Lương
+            </button>
+        </div>
+
+        <div class="filter-section" id="filterSection">
+            <div class="filter-group date-filters">
+                <div class="input-box">
+                    <label>Từ ngày / Tháng</label>
+                    <input type="date" id="fromDate" class="form-control">
+                </div>
+                <div class="input-box">
+                    <label>Đến ngày / Năm</label>
+                    <input type="date" id="toDate" class="form-control">
+                </div>
+            </div>
+
+            <div class="filter-group module-filter" id="filter-tickets">
+                <div class="input-box">
+                    <label>Loại ngày</label>
+                    <select id="tkDateType" class="form-control">
+                        <option value="SellDate">Ngày bán</option>
+                        <option value="ImportDate">Ngày nhập</option>
+                    </select>
+                </div>
+                <div class="input-box">
+                    <label>Mã vé</label>
+                    <input type="text" id="tkCode" class="form-control" placeholder="Nhập mã...">
+                </div>
+                <div class="input-box">
+                    <label>Trạng thái</label>
+                    <select id="tkStatus" class="form-control">
+                        <option value="">Tất cả</option>
+                        <option value="Đã bán">Đã bán</option>
+                        <option value="Chưa bán">Chưa bán</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group module-filter" id="filter-inventory" style="display: none;">
+                <div class="input-box">
+                    <label>Mã phiếu</label>
+                    <input type="text" id="invCode" class="form-control" placeholder="VD: PN-001...">
+                </div>
+                <div class="input-box">
+                    <label>Loại giao dịch</label>
+                    <select id="invType" class="form-control">
+                        <option value="">Tất cả</option>
+                        <option value="Import">Nhập kho</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group module-filter" id="filter-payroll" style="display: none;">
+                <div class="input-box">
+                    <label>Mã nhân viên</label>
+                    <input type="number" id="prEmpId" class="form-control" placeholder="ID...">
+                </div>
+                <div class="input-box">
+                    <label>Mức lương tối thiểu</label>
+                    <input type="number" id="prMinSalary" class="form-control" placeholder="VNĐ...">
+                </div>
+            </div>
+        
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="loadData()">Lọc dữ liệu</button>
+                <button class="btn btn-outline" onclick="clearFilters()">Xóa lọc</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div id="loadingIndicator" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Đang tải dữ liệu...</p>
+            </div>
+        
+            <div class="table-responsive">
+                <table id="reportTable" class="saas-table">
+                    <thead id="tableHead">
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fa-solid fa-folder-open"></i>
+                <h3>Không có dữ liệu</h3>
+                <p>Thử thay đổi bộ lọc để xem các kết quả khác.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/Admin/BaoCao/BaoCao.js" asp-append-version="true"></script>

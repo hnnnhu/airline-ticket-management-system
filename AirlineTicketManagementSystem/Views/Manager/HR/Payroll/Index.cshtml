@@ -1,0 +1,200 @@
+﻿@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý Bảng Lương - Enterprise";
+}
+
+<link rel="stylesheet" href="~/css/Manager/HR/Payroll.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <div class="ds-container">
+        <header class="payroll-header">
+            <div class="header-left">
+                <h1 class="display-title">Quản lý Bảng Lương</h1>
+                <div class="period-selectors">
+                    <select id="monthSelect" class="ds-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i" selected="@(i == ViewBag.CurrentMonth)">Tháng @i</option>
+                        }
+                    </select>
+                    <select id="yearSelect" class="ds-select">
+                        @for (int i = 2024; i <= 2030; i++)
+                        {
+                            <option value="@i" selected="@(i == ViewBag.CurrentYear)">Năm @i</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <div class="workflow-stepper" id="workflowStepper">
+                    <div class="step" data-step="1">
+                        <div class="step-icon">1</div>
+                        <div class="step-text">Khởi tạo</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="2">
+                        <div class="step-icon">2</div>
+                        <div class="step-text">Kiểm tra</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="3">
+                        <div class="step-icon">3</div>
+                        <div class="step-text">Đã Chốt</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="meta-info">
+                    <span class="caption">Vai trò: <strong class="text-gray-900">HR Manager</strong></span>
+                    <span class="caption">Cập nhật: <strong id="lastSyncTime">--</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="action-bar">
+            <div class="action-group">
+                <button class="ds-btn ds-btn-secondary" onclick="PayrollApp.syncData()" id="btnSync">
+                    <i class="fas fa-sync"></i> 1. Đồng bộ dữ liệu
+                </button>
+                <button class="ds-btn ds-btn-secondary" onclick="PayrollApp.loadTableData()">
+                    <i class="fas fa-calculator"></i> Làm mới
+                </button>
+            </div>
+        
+            <div class="action-group">
+                <button class="ds-btn ds-btn-primary" id="btnValidate" onclick="PayrollApp.runValidation()">
+                    <i class="fas fa-shield-check"></i> 2. Chạy Kiểm Tra (Validate)
+                </button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="ds-card kpi-hero">
+                <h2 class="card-title text-primary-700">TỔNG THỰC NHẬN (NET PAYOUT)</h2>
+                <div class="kpi-hero-value text-primary-600" id="kpi-net">0 ₫</div>
+                <div class="kpi-trend mt-sm" id="kpi-net-trend">--</div>
+            </div>
+        
+            <div class="kpi-secondary-group">
+                <div class="ds-card kpi-sub">
+                    <span class="caption">Tổng Nhân Viên</span>
+                    <div class="kpi-value" id="kpi-employees">0</div>
+                    <div class="kpi-insight" id="kpi-emp-insight" style="display:none;"></div>
+                </div>
+                <div class="ds-card kpi-sub">
+                    <span class="caption">Tổng Thưởng</span>
+                    <div class="kpi-value text-success" id="kpi-bonus">0 ₫</div>
+                </div>
+                <div class="ds-card kpi-sub">
+                    <span class="caption">Tổng Khấu Trừ</span>
+                    <div class="kpi-value text-danger" id="kpi-deduction">0 ₫</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ds-grid-12 mt-lg">
+            <div class="col-8">
+                <div class="ds-card alert-panel mb-lg" id="alertContainer">
+                    <div class="panel-header mb-md">
+                        <h2 class="card-title"><i class="fas fa-engine-warning text-warning"></i> Trung tâm cảnh báo lỗi</h2>
+                        <span class="ds-badge badge-draft" id="alertCountBadge">0 vấn đề</span>
+                    </div>
+                    <div class="alert-list" id="alertList">
+                        <div class="empty-state caption">Hệ thống an toàn. Không phát hiện lỗi dữ liệu.</div>
+                    </div>
+                </div>
+
+                <div class="ds-card data-grid-card">
+                    <div class="table-header">
+                        <h2 class="card-title">Chi tiết Bảng Lương</h2>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Tìm tên, mã nhân viên..." onkeyup="PayrollApp.debounceSearch()">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="ds-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã NV <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Họ Tên <i class="fas fa-sort sort-icon"></i></th>
+                                    <th class="text-right">Lương Cơ Bản</th>
+                                    <th class="text-right">Thưởng</th>
+                                    <th class="text-right">Khấu Trừ</th>
+                                    <th class="text-right">Thực Nhận <i class="fas fa-sort sort-icon"></i></th>
+                                    <th class="text-center">Trạng Thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-info caption mt-md text-right" id="paginationInfo">Hiển thị 0 bản ghi</div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="ds-card summary-card sticky-sidebar">
+                    <h2 class="card-title mb-lg">Tổng Kết Kỳ Lương</h2>
+                
+                    <div class="hybrid-bar-wrapper mb-lg">
+                        <div class="hybrid-bar">
+                            <div class="bar-segment bg-primary" id="barBase" style="width: 0%;"></div>
+                            <div class="bar-segment bg-success" id="barBonus" style="width: 0%;"></div>
+                            <div class="bar-segment bg-danger" id="barDeduct" style="width: 0%;"></div>
+                        </div>
+                        <div class="hybrid-legend mt-sm">
+                            <div class="legend-item"><span class="dot bg-primary"></span> Cơ bản <span id="pctBase">0%</span></div>
+                            <div class="legend-item"><span class="dot bg-success"></span> Thưởng <span id="pctBonus">0%</span></div>
+                            <div class="legend-item"><span class="dot bg-danger"></span> Trừ <span id="pctDeduct">0%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="calc-row"><span>Quỹ lương cơ bản</span><span id="side-gross">0 ₫</span></div>
+                    <div class="calc-row text-success"><span>Tổng các khoản thưởng</span><span id="side-bonus">0 ₫</span></div>
+                    <div class="calc-row text-danger"><span>Tổng các khoản trừ</span><span id="side-deduction">0 ₫</span></div>
+                
+                    <div class="divider"></div>
+                
+                    <div class="calc-total mb-xl">
+                        <span class="label">THỰC NHẬN</span>
+                        <span class="value text-primary-600" id="side-net">0 ₫</span>
+                    </div>
+                
+                    <div class="workflow-action-box">
+                        <button class="ds-btn ds-btn-primary full-width ds-btn-lg" id="btnFinalize" onclick="PayrollApp.showLockModal()" disabled>
+                            <i class="fas fa-lock"></i> 3. Chốt Bảng Lương
+                        </button>
+                        <div class="guardrail-msg mt-sm" id="lockGuardrailMsg">
+                            <i class="fas fa-info-circle"></i> Bạn phải chạy Kiểm Tra (Validate) và sửa hết lỗi chữ đỏ để có thể chốt lương.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lockModal" class="modal-overlay" style="display:none;">
+        <div class="modal-box ds-card">
+            <h2 class="h1 text-danger mb-md"><i class="fas fa-exclamation-triangle"></i> Xác Nhận Chốt Lương</h2>
+            <p class="body-text mb-md">Bạn đang thực hiện chốt bảng lương kỳ <strong id="modalPeriod"></strong>.</p>
+            <div class="ds-alert ds-alert-warning mb-lg">
+                Hành động này KHÔNG THỂ HOÀN TÁC. Dữ liệu sẽ bị khóa (Read-only) và chuyển sang phân hệ Tài chính - Kế toán.
+            </div>
+            <div class="form-group mb-lg">
+                <label class="caption mb-xs text-gray-700">Chữ ký điện tử (Mật khẩu của bạn):</label>
+                <input type="password" id="lockSignature" class="ds-input full-width" placeholder="Nhập mật khẩu xác nhận...">
+            </div>
+            <div class="modal-actions">
+                <button class="ds-btn ds-btn-secondary" onclick="PayrollApp.closeLockModal()">Hủy Bỏ</button>
+                <button class="ds-btn ds-btn-danger" onclick="PayrollApp.submitLockPayroll()">XÁC NHẬN CHỐT</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/Manager/HR/Payroll.js"></script>

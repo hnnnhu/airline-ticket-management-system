@@ -1,0 +1,296 @@
+﻿@using AirlineTicketManagementSystem.Enums
+@model AirlineTicketManagementSystem.ViewModels.HR.EmployeePageVM
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý nhân sự";
+
+    // Tính toán phân trang
+    int pageSize = 10;
+    int totalPages = (int)Math.Ceiling((double)Model.Summary.TongNhanVien / pageSize);
+    if (totalPages == 0) totalPages = 1;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Nhân sự - Enterprise System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Manager/HR/Employees.css">
+    </head>
+    <body>
+        <div class="layout-container">
+            <header class="page-header">
+                <div class="header-left">
+                    <h1 class="page-title">Hồ sơ Nhân sự</h1>
+                    <div class="breadcrumb">
+                        <span class="text-muted">Tổng quan</span>
+                        <i class="fas fa-chevron-right mx-2 text-muted" style="font-size: 10px;"></i>
+                        <span class="text-primary fw-medium">Danh sách nhân viên</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <a href="@Url.Action("ExportExcel", "Employees")" class="btn btn-outline" title="Xuất dữ liệu ra file Excel">
+                        <i class="fas fa-file-excel text-success me-1"></i> Xuất Excel
+                    </a>
+                    <button class="btn btn-outline" onclick="app.openImportModal()" title="Nhập dữ liệu hàng loạt">
+                        <i class="fas fa-cloud-upload-alt text-primary me-1"></i> Nhập Dữ Liệu
+                    </button>
+                    <a href="@Url.Action("Create", "Employees")" class="btn btn-primary shadow-sm">
+                        <i class="fas fa-plus me-1"></i> Thêm Nhân Viên
+                    </a>
+                </div>
+            </header>
+
+            <div class="kpi-grid">
+                <div class="kpi-card" onclick="window.location.href='@Url.Action("Index", new { TrangThai = "" })'">
+                    <div class="kpi-content">
+                        <div class="kpi-info">
+                            <div class="kpi-label">Tổng Nhân Sự</div>
+                            <div class="kpi-value">@Model.Summary.TongNhanVien</div>
+                        </div>
+                        <div class="kpi-icon bg-gray-100 text-gray-500"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="kpi-chart chart-primary" data-value="@Model.Summary.TongNhanVien"></div>
+                </div>
+                <div class="kpi-card" onclick="window.location.href='@Url.Action("Index", new { TrangThai = TrangThaiNhanVien.DangLam })'">
+                    <div class="kpi-content">
+                        <div class="kpi-info">
+                            <div class="kpi-label">Đang Làm Việc</div>
+                            <div class="kpi-value">@Model.Summary.DangLam</div>
+                        </div>
+                        <div class="kpi-icon bg-success-soft text-success"><i class="fas fa-user-check"></i></div>
+                    </div>
+                    <div class="kpi-chart chart-success" data-value="@Model.Summary.DangLam"></div>
+                </div>
+                <div class="kpi-card" onclick="window.location.href='@Url.Action("Index", new { TrangThai = TrangThaiNhanVien.TamNghi })'">
+                    <div class="kpi-content">
+                        <div class="kpi-info">
+                            <div class="kpi-label">Tạm Nghỉ</div>
+                            <div class="kpi-value">@Model.Summary.TamNghi</div>
+                        </div>
+                        <div class="kpi-icon bg-warning-soft text-warning"><i class="fas fa-user-clock"></i></div>
+                    </div>
+                    <div class="kpi-chart chart-warning" data-value="@Model.Summary.TamNghi"></div>
+                </div>
+                <div class="kpi-card" onclick="window.location.href='@Url.Action("Index", new { TrangThai = TrangThaiNhanVien.NghiViec })'">
+                    <div class="kpi-content">
+                        <div class="kpi-info">
+                            <div class="kpi-label">Đã Nghỉ Việc</div>
+                            <div class="kpi-value">@Model.Summary.NghiViec</div>
+                        </div>
+                        <div class="kpi-icon bg-danger-soft text-danger"><i class="fas fa-user-times"></i></div>
+                    </div>
+                    <div class="kpi-chart chart-danger" data-value="@Model.Summary.NghiViec"></div>
+                </div>
+            </div>
+
+            <form method="get" action="@Url.Action("Index")" class="toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="Keyword" value="@Model.Filter.Keyword" placeholder="Tìm theo tên, email, SDT, CCCD...">
+                </div>
+            
+                <div class="filter-group">
+                    <label>Chức vụ:</label>
+                    <select name="MaVaiTro" class="form-select">
+                        <option value="">-- Tất cả chức vụ --</option>
+                        @if (ViewBag.VaiTros != null)
+                        {
+                            foreach (var role in ViewBag.VaiTros)
+                            {
+                                <option value="@role.MaVaiTro" selected="@(Model.Filter.MaVaiTro == role.MaVaiTro ? "selected" : null)">@role.TenVaiTro</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Trạng thái:</label>
+                    <select name="TrangThai" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="@TrangThaiNhanVien.DangLam" selected="@(Model.Filter.TrangThai == TrangThaiNhanVien.DangLam ? "selected" : null)">Đang làm việc</option>
+                        <option value="@TrangThaiNhanVien.TamNghi" selected="@(Model.Filter.TrangThai == TrangThaiNhanVien.TamNghi ? "selected" : null)">Tạm nghỉ</option>
+                        <option value="@TrangThaiNhanVien.NghiViec" selected="@(Model.Filter.TrangThai == TrangThaiNhanVien.NghiViec ? "selected" : null)">Đã nghỉ việc</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Ngày vào làm:</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="date" name="TuNgay" class="form-select">
+                        <span class="text-muted">-</span>
+                        <input type="date" name="DenNgay" class="form-select">
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary shadow-sm"><i class="fas fa-filter"></i> Lọc</button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline text-gray-500 hover-danger" title="Xóa bộ lọc"><i class="fas fa-sync-alt"></i> Reset</a>
+                </div>
+            </form>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 48px; text-align: center;"><input type="checkbox" id="selectAll" class="form-checkbox"></th>
+                            <th>Hồ sơ Nhân viên</th>
+                            <th>Thông tin Liên hệ</th>
+                            <th>Chức vụ & Quản lý</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày vào làm</th>
+                            <th style="width: 80px; text-align: center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Employees != null && Model.Employees.Any())
+                        {
+                            foreach (var emp in Model.Employees)
+                            {
+                                var avatarUrl = $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(emp.HoTen)}&background=random&color=fff&size=128&bold=true";
+
+                                <tr class="table-row">
+                                    <td style="text-align: center;"><input type="checkbox" class="row-checkbox form-checkbox" value="@emp.MaNV"></td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="@avatarUrl" alt="Avatar" class="avatar-img shadow-sm">
+                                            <div>
+                                                <div class="user-name">@emp.HoTen</div>
+                                                <div class="user-id">ID: #@emp.MaNV</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium text-gray-900 mb-1">@emp.Email</div>
+                                        <div class="text-muted fs-13"><i class="fas fa-phone-alt me-1 text-gray-400"></i> @(string.IsNullOrEmpty(emp.SDT) ? "Chưa cập nhật" : emp.SDT)</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium text-gray-900 mb-1">@emp.ChucVu</div>
+                                        <div class="text-muted fs-13"><i class="fas fa-user-tie me-1 text-gray-400"></i> QL: @emp.TenNguoiQuanLy</div>
+                                    </td>
+                                    <td>
+                                        @if (emp.TrangThai == TrangThaiNhanVien.DangLam)
+                                        {
+                                            <span class="badge badge-active"><span class="status-dot dot-success"></span> Đang làm</span>
+                                        }
+                                        else if (emp.TrangThai == TrangThaiNhanVien.TamNghi)
+                                        {
+                                            <span class="badge badge-leave"><span class="status-dot dot-warning"></span> Tạm nghỉ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-resigned"><span class="status-dot dot-danger"></span> Nghỉ việc</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium text-gray-900">@emp.NgayVaoLam.ToString("dd/MM/yyyy")</div>
+                                    </td>
+                                    <td class="action-cell">
+                                        <button class="btn-icon kebab-icon"><i class="fas fa-ellipsis-v"></i></button>
+                                        <ul class="kebab-menu shadow-md">
+                                            <li><a href="@Url.Action("Details", new { id = emp.MaNV })"><i class="fas fa-id-card text-primary w-20"></i> Xem hồ sơ</a></li>
+                                            <li><a href="@Url.Action("Edit", new { id = emp.MaNV })"><i class="fas fa-user-edit text-warning w-20"></i> Chỉnh sửa</a></li>
+                                            <li class="divider"></li>
+                                            <li><a href="javascript:void(0)" class="text-danger" onclick="app.deleteEmployee(@emp.MaNV, '@emp.HoTen')"><i class="fas fa-trash-alt text-danger w-20"></i> Xóa nhân sự</a></li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-folder-open empty-icon"></i>
+                                        <h4>Không tìm thấy dữ liệu</h4>
+                                        <p class="text-muted">Thử thay đổi điều kiện lọc hoặc thêm nhân viên mới.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                <div class="page-info">
+                    Hiển thị trang <span class="fw-bold text-gray-900">@Model.Filter.Page</span> trên tổng <span class="fw-bold text-gray-900">@totalPages</span> trang
+                    <span class="text-muted ms-2">(Tổng: @Model.Summary.TongNhanVien bản ghi)</span>
+                </div>
+                <div class="modern-pagination">
+                    @if (Model.Filter.Page > 1)
+                    {
+                        <a href="@Url.Action("Index", new { Page = 1, Keyword = Model.Filter.Keyword, MaVaiTro = Model.Filter.MaVaiTro, TrangThai = Model.Filter.TrangThai })" class="page-link" title="Trang đầu"><i class="fas fa-angle-double-left"></i></a>
+                        <a href="@Url.Action("Index", new { Page = Model.Filter.Page - 1, Keyword = Model.Filter.Keyword, MaVaiTro = Model.Filter.MaVaiTro, TrangThai = Model.Filter.TrangThai })" class="page-link" title="Trang trước"><i class="fas fa-angle-left"></i></a>
+                    }
+                    else
+                    {
+                        <span class="page-link disabled"><i class="fas fa-angle-double-left"></i></span>
+                        <span class="page-link disabled"><i class="fas fa-angle-left"></i></span>
+                    }
+
+                    <span class="page-link active">@Model.Filter.Page</span>
+
+                    @if (Model.Filter.Page < totalPages)
+                    {
+                        <a href="@Url.Action("Index", new { Page = Model.Filter.Page + 1, Keyword = Model.Filter.Keyword, MaVaiTro = Model.Filter.MaVaiTro, TrangThai = Model.Filter.TrangThai })" class="page-link" title="Trang sau"><i class="fas fa-angle-right"></i></a>
+                        <a href="@Url.Action("Index", new { Page = totalPages, Keyword = Model.Filter.Keyword, MaVaiTro = Model.Filter.MaVaiTro, TrangThai = Model.Filter.TrangThai })" class="page-link" title="Trang cuối"><i class="fas fa-angle-double-right"></i></a>
+                    }
+                    else
+                    {
+                        <span class="page-link disabled"><i class="fas fa-angle-right"></i></span>
+                        <span class="page-link disabled"><i class="fas fa-angle-double-right"></i></span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="backdrop" id="modalBackdrop" onclick="app.closeAllModals()"></div>
+        <div class="modal" id="importModal">
+            <div class="modal-header">
+                <h3 class="m-0 fw-bold">Nhập Dữ Liệu Nhân Sự</h3>
+                <button class="btn-icon" onclick="app.closeAllModals()"><i class="fas fa-times fs-5"></i></button>
+            </div>
+            <form action="@Url.Action("Import", "Employees")" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-body text-center py-5">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon-circle mb-3 mx-auto">
+                            <i class="fas fa-file-excel fa-2x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold text-gray-900 mb-2">Tải lên file Excel (.xlsx)</h5>
+                        <p class="text-muted mb-4 fs-13">Vui lòng tải xuống <a href="#" class="text-primary text-decoration-none fw-medium">Template Mẫu</a> trước khi nhập dữ liệu để tránh lỗi định dạng.</p>
+                        <input type="file" name="file" accept=".xlsx, .xls" class="form-control d-inline-block shadow-sm" required style="max-width:350px;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="app.closeAllModals()">Hủy</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-cloud-upload-alt me-1"></i> Bắt đầu Nhập</button>
+                </div>
+            </form>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="~/js/Manager/HR/Employees.js"></script>
+    
+        @if (TempData["Success"] != null)
+        {
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                Swal.fire({
+                title: 'Thành công!',
+                text: '@Html.Raw(TempData["Success"])', /* Dùng Html.Raw để tránh lỗi font chữ tiếng Việt */
+                icon: 'success',
+                confirmButtonColor: '#2563EB',
+                timer: 3000, /* Tự động đóng sau 3 giây cho thân thiện */
+                timerProgressBar: true
+                });
+                });
+            </script>
+        }
+    </body>
+</html>

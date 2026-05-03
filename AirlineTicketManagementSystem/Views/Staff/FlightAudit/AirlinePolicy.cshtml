@@ -1,0 +1,173 @@
+﻿@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Quản lý Quy định Hãng bay";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Staff/FlightAudit/PolicySearch.css" />
+
+<div class="policy-app-container">
+
+    <header class="app-header">
+        <div class="header-title-row">
+            <h1 class="page-title">Quản lý quy định</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary">
+                    <i data-lucide="download" class="icon-sm"></i> Xuất dữ liệu
+                </button>
+                <button onclick="openFormDrawer()" class="btn btn-primary">
+                    <i data-lucide="plus" class="icon-sm"></i> Tạo quy định
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar-filter">
+            <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="txtKeyword" onkeyup="debounceLoad()" class="form-input search-input" placeholder="Tìm kiếm mã, tên quy định...">
+            </div>
+
+            <div class="divider"></div>
+
+            <select id="filterAirline" onchange="resetAndLoad()" class="form-input filter-select">
+                <option value="">Tất cả hãng bay</option>
+            </select>
+
+            <select id="filterCategory" onchange="resetAndLoad()" class="form-input filter-select">
+                <option value="">Loại quy định</option>
+                <option value="1">Hành lý</option>
+                <option value="2">Hoàn vé</option>
+                <option value="3">Đổi vé</option>
+            </select>
+
+            <select id="filterStatus" onchange="resetAndLoad()" class="form-input filter-select">
+                <option value="">Trạng thái</option>
+                <option value="1">Đang áp dụng</option>
+                <option value="0">Nháp</option>
+                <option value="2">Hết hiệu lực</option>
+            </select>
+
+            <button onclick="resetFilter()" class="btn btn-ghost btn-icon" title="Làm mới bộ lọc">
+                <i data-lucide="rotate-ccw" class="icon-sm"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="app-main-content">
+        <main class="data-section">
+            <div class="data-header">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="checkAll" class="custom-checkbox" />
+                    <span id="selectedCount" class="selected-text">0 đã chọn</span>
+                </div>
+            </div>
+
+            <div class="data-list-container" id="policyList">
+            </div>
+
+            <div id="pagination" class="pagination-advanced hidden"></div>
+        </main>
+
+        <aside id="detailDrawer" class="drawer-panel drawer-right read-only-drawer">
+            <div id="detailContent" class="drawer-body"></div>
+        </aside>
+    </div>
+
+    <div id="drawerOverlay" class="drawer-overlay" onclick="closeAllDrawers()"></div>
+
+    <aside id="formDrawer" class="drawer-panel drawer-form">
+        <div class="drawer-header">
+            <h2 id="formDrawerTitle" class="drawer-title">Tạo quy định mới</h2>
+            <button type="button" onclick="closeFormDrawer()" class="btn-close-drawer">
+                <i data-lucide="x" class="icon-md"></i>
+            </button>
+        </div>
+
+        <div class="drawer-body form-wrapper">
+            <form id="frmPolicy">
+                <input type="hidden" id="editId" value="" />
+
+                <div class="form-section">
+                    <h3 class="section-title">Thông tin cơ bản</h3>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Mã quy định <span class="required">*</span></label>
+                            <input type="text" id="editCode" class="form-input" required placeholder="VD: BG_20KG">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hãng bay <span class="required">*</span></label>
+                            <select id="editAirline" class="form-input" required>
+                                <option value="">-- Chọn hãng --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Tên quy định <span class="required">*</span></label>
+                        <input type="text" id="editTitle" class="form-input" required placeholder="VD: Quy định hành lý xách tay tiêu chuẩn">
+                    </div>
+
+                    <div class="form-grid-2 mt-3">
+                        <div class="form-group">
+                            <label class="form-label">Phân loại <span class="required">*</span></label>
+                            <select id="editCategory" class="form-input" required>
+                                <option value="1">Hành lý</option>
+                                <option value="2">Hoàn vé</option>
+                                <option value="3">Đổi vé</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Trạng thái hệ thống</label>
+                            <select id="editStatus" class="form-input status-select">
+                                <option value="0">Nháp (Draft)</option>
+                                <option value="1">Đang áp dụng (Active)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <div class="form-section">
+                    <h3 class="section-title">Thời gian hiệu lực</h3>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Hiệu lực từ <span class="required">*</span></label>
+                            <input type="date" id="editValidFrom" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hiệu lực đến</label>
+                            <input type="date" id="editValidTo" class="form-input">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <div class="form-section pb-4">
+                    <h3 class="section-title">Chi tiết</h3>
+                    <div class="form-group">
+                        <label class="form-label">Mô tả quy định</label>
+                        <textarea id="editDesc" rows="4" class="form-input textarea-input" placeholder="Nhập điều kiện áp dụng, đối tượng..."></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="drawer-footer">
+            <button type="button" onclick="closeFormDrawer()" class="btn btn-ghost">Hủy bỏ</button>
+            <button type="button" onclick="savePolicy()" id="btnSubmitPolicy" class="btn btn-primary">
+                <i data-lucide="save" class="icon-sm"></i> <span id="btnSubmitText">Lưu quy định</span>
+            </button>
+        </div>
+    </aside>
+
+    <div id="toast-container" class="toast-container"></div>
+</div>
+
+@section Scripts {
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="~/js/staff/FlightAudit/PolicySearch.js"></script>
+}

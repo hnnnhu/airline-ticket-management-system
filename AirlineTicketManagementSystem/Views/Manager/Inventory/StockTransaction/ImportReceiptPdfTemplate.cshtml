@@ -1,0 +1,87 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Inventory.StockTransactionViewModel.ImportReceiptDetailViewModel
+@{
+    Layout = null; // Bỏ layout chung để in ấn ra giấy sạch sẽ
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Phiếu Nhập Kho - PN@(Model.MaPhieuNhap)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #333; max-width: 800px; margin: auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h2 { margin: 0; font-size: 24px; text-transform: uppercase; }
+        .info-grid { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: bold; text-align: center; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .footer { margin-top: 50px; display: flex; justify-content: space-between; text-align: center; }
+        .signature-box { width: 200px; }
+    </style>
+</head>
+<body onload="window.print()"> <div class="header">
+        <h2>PHIẾU NHẬP KHO VÉ MÁY BAY</h2>
+        <p>Mã Phiếu: <strong>PN-@Model.MaPhieuNhap.ToString("D6")</strong></p>
+    </div>
+
+    <div class="info-grid">
+        <div>
+            <p><strong>Ngày lập phiếu:</strong> @Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")</p>
+            <p><strong>Nhân viên phụ trách:</strong> @Model.NhanVienNhan</p>
+        </div>
+        <div style="text-align: right;">
+            <p><strong>Trạng thái:</strong> Hoàn tất nhập kho</p>
+            <p><strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</p>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th width="5%">STT</th>
+                <th width="25%">Chuyến bay</th>
+                <th width="20%">Hãng hàng không</th>
+                <th width="15%">Hạng dịch vụ</th>
+                <th width="10%">Số lượng</th>
+                <th width="10%">Đơn giá</th>
+                <th width="15%">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int stt = 1; }
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td class="text-center">@(stt++)</td>
+                    <td><strong>@item.FlightCode</strong></td>
+                    <td>@item.AirlineName</td>
+                    <td>@item.ServiceClass</td>
+                    <td class="text-center">@item.Quantity</td>
+                    <td class="text-right">@item.UnitPrice.ToString("N0")</td>
+                    <td class="text-right"><strong>@item.TotalPrice.ToString("N0")</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    
+    <h3 style="text-align: right; margin-top: 20px;">
+        Tổng tiền nhập: @Model.TongTien.ToString("N0") VNĐ
+    </h3>
+
+    <div class="footer">
+        <div class="signature-box">
+            <p><strong>Người Lập Phiếu</strong></p>
+            <p style="font-size: 12px; color: #666;">(Ký, ghi rõ họ tên)</p>
+            <br /><br /><br />
+            <p>@Model.NhanVienNhan</p>
+        </div>
+        <div class="signature-box">
+            <p><strong>Quản Lý Phê Duyệt</strong></p>
+            <p style="font-size: 12px; color: #666;">(Ký, đóng dấu)</p>
+        </div>
+    </div>
+
+</body>
+</html>

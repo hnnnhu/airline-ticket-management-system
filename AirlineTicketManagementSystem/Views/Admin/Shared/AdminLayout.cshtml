@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="~/css/Admin/AdminLayout.css">
+    
+     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <title>Dashboard Sidebar Menu | Dark-Light Mode</title>
+</head>
+<body>
+    <nav class="sidebar close">
+        <header>
+            <div class="image-text">
+                <span class="image">
+                    <img src="~/img/logoweb.png" alt="logo">
+                </span>
+
+                <div class="text header-text">
+                            <span class="name">AeroGate</span>
+                    <span class="profession">ADMIN</span>
+                </div>
+            </div>
+
+            <i class='bx bx-chevron-right toggle'></i>
+        </header>
+
+                <div class="menu-bar">
+                    <div class="menu">
+
+                        <ul class="menu-links">
+                            <li class="nav-link">
+                                <a asp-controller="Dashboard" asp-action="Index">
+                                    <i class='bx bx-grid-alt icon'></i>
+                                    <span class="text nav-text">Tổng quan</span>
+                                </a>
+                            </li>
+
+                              <li class="nav-link">
+                                    <a asp-controller="User" asp-action="Index">
+                                        <i class='bx bx-user icon'></i>
+                                        <span class="text nav-text">Người dùng</span>
+                                    </a>
+                                </li>
+
+                            <li class="nav-link">
+                                <a asp-controller="PhanQuyen" asp-action="Index">
+                                    <i class='bx bx-check-shield icon'></i>
+                                    <span class="text nav-text">Phân quyền</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-link">
+                                <a asp-controller="BaoCao" asp-action="Index">
+                                    <i class='bx bx-bar-chart-square icon'></i>
+                                    <span class="text nav-text">Báo cáo</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-link">
+                                <a asp-controller="HeThong" asp-action="Index">
+                                    <i class='bx bx-stats icon'></i>
+                                    <span class="text nav-text">Hệ thống</span>
+                                </a>
+                            </li>
+
+                           
+
+                        </ul>
+                    </div>
+
+                    <div class="bottom-content">
+                        <li class="">
+                            <a href="/Account/Dangxuat">
+                                <i class='bx bx-log-out icon'></i>
+                                <span class="text nav-text">Logout</span>
+                            </a>
+                        </li>
+
+                        <li class="mode">
+                            <div class="moon-sun">
+                                <i class='bx bx-moon icon moon'></i>
+                                <i class='bx bx-sun icon sun'></i>
+                            </div>
+                            <span class="mode-text text">Dark Mode</span>
+
+                            <div class="toggle-switch">
+                                <span class="switch"></span>
+                            </div>
+                        </li>
+                    </div>
+          
+                </div>
+                
+
+
+            </nav>
+            
+
+    <section class="home">
+
+                <div class="top-header">
+
+                    <div class="header-icon">
+                        <i class='bx bx-help-circle'></i>
+                    </div>
+
+                    <div class="header-icon">
+                        <i class='bx bx-cog'></i>
+                    </div>
+
+                    <div class="header-user">
+                        <img src="~/img/avtck.jpg" alt="user" />
+                    </div>
+
+                </div>
+
+        <!-- MAIN BODY -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @RenderBody()
+            </div>
+        </div>
+    </section>
+        
+
+            <script src="~/js/Admin/Shared/AdminLayout.js"></script>
+  
+</body>
+</html>

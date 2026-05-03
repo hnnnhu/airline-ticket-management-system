@@ -1,0 +1,143 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Inventory.TicketInventoryViewModel
+@{
+    ViewData["Title"] = "Quản lý Kho Vé & Chuyến Bay";
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+
+    <link rel="stylesheet" href="~/css/Manager/Inventory/TicketInventory.css">
+
+
+    @Html.AntiForgeryToken()
+
+    <div class="enterprise-inventory">
+        <div class="page-header">
+            <div class="header-title">
+                <h2>Kho vé & Chuyến bay</h2>
+                <span class="subtitle">Quản lý, phân tích và xử lý vé theo thời gian thực</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline"><i class="fas fa-file-export"></i> Xuất báo cáo</button>
+                <button class="btn btn-primary"><i class="fas fa-plus"></i> Tạo vé thủ công</button>
+            </div>
+        </div>
+
+        <div class="insight-layer">
+            <div class="kpi-card primary">
+                <div class="kpi-title">Doanh thu hôm nay</div>
+                <div class="kpi-value">@Model.DashboardSummary.TotalRevenueToday.ToString("N0") ₫</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Vé đã bán</div>
+                <div class="kpi-value text-dark">@Model.DashboardSummary.TotalTicketsSoldToday.ToString("N0")</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Tỷ lệ hủy (Cancel Rate)</div>
+                @{
+                    var cancelRate = Model.DashboardSummary.CancellationRate;
+                    var rateClass = cancelRate > 5 ? "text-danger" : "text-success";
+                    var iconClass = cancelRate > 5 ? "fa-arrow-up" : "fa-arrow-down";
+                }
+                <div class="kpi-value @rateClass">
+                    @cancelRate% <i class="fas @iconClass" style="font-size: 1rem; margin-left: 4px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-workspace">
+            <div class="workspace-toolbar">
+                <form id="filterForm" method="get" action="/manager/ticket-inventory" class="advanced-filter-form">
+                    <div class="search-group">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="SearchQuery" id="searchInput" class="form-control input-search" value="@Model.Filter.SearchQuery" placeholder="Tìm PNR, Khách hàng..." autocomplete="off" />
+                    </div>
+                    <div class="date-group">
+                        <input type="date" name="FromDate" class="form-control" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" />
+                        <span class="text-muted">-</span>
+                        <input type="date" name="ToDate" class="form-control" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <select name="MaHangHangKhong" class="form-control" style="width: 200px;">
+                        <option value="">Tất cả hãng bay</option>
+                        @foreach (var h in Model.Airlines)
+                        {
+                            if (Model.Filter.MaHangHangKhong == h.MaHangHangKhong)
+                            {
+                                <option value="@h.MaHangHangKhong" selected>@h.Ten</option>
+                            }
+                            else
+                            {
+                                <option value="@h.MaHangHangKhong">@h.Ten</option>
+                            }
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-outline" style="display:none;">Lọc</button>
+                    <button type="button" class="btn btn-text" onclick="window.location.href='/manager/ticket-inventory'">Xóa lọc</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th>Mã PNR</th>
+                            <th>Khách hàng</th>
+                            <th>Chuyến bay & Hãng</th>
+                            <th>Khởi hành</th>
+                            <th>Trạng thái</th>
+                            <th class="text-right">Tổng tiền</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.PagedTickets.Items.Any())
+                        {
+                            foreach (var item in Model.PagedTickets.Items)
+                            {
+                                <tr class="data-row">
+                                    <td class="font-weight-bold text-primary">@item.PNR</td>
+                                    <td>@item.PassengerName</td>
+                                    <td>
+                                        <div class="entity-info">
+                                            <span class="entity-primary">@item.FlightInfo</span>
+                                            <span class="entity-secondary cursor-pointer hover-link" onclick="InventoryApp.openAirlineDrawer('@item.AirlineId', event)">
+                                                @item.AirlineName (@item.AirlineCode)
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="entity-info">
+                                            <span class="entity-primary">@item.DepartureTime.ToString("dd/MM/yyyy")</span>
+                                            <span class="entity-secondary">@item.DepartureTime.ToString("HH:mm")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = item.TicketStatus == "Đã xuất vé" ? "badge-success" : (item.TicketStatus == "Đã hủy" ? "badge-error" : "badge-warning");
+                                        }
+                                        <span class="badge-soft @badgeClass">@item.TicketStatus</span>
+                                    </td>
+                                    <td class="text-right font-weight-bold">@item.TotalPrice.ToString("N0") ₫</td>
+                                    <td class="text-center">
+                                        <button class="btn-action" onclick="InventoryApp.openTicketDetail(@item.MaVeKhachHang)"><i class="fas fa-eye"></i> Chi tiết</button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="7"><div class="empty-state text-center p-4 text-muted">Chưa có dữ liệu phù hợp với bộ lọc.</div></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="ajaxModalContainer"></div>
+    <div id="ajaxDrawerContainer"></div>
+
+    @section Scripts {
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script src="~/js/Manager/Inventory/TicketInventory.js"></script>
+    }

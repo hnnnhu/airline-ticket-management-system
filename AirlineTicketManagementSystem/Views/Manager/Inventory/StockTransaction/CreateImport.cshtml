@@ -1,0 +1,110 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Inventory
+@model StockTransactionViewModel.CreateImportReceiptInputModel
+
+@{
+    ViewData["Title"] = "Nhập Kho (Goods Receipt)";
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Manager/Inventory/StockTransaction.css" />
+
+<div class="erp-container">
+    <div class="erp-header">
+        <h2>Lập Phiếu Nhập Kho (Goods Receipt)</h2>
+    </div>
+
+    <form asp-action="CreateImport" method="post" id="importForm">
+        @Html.AntiForgeryToken()
+        
+        <div class="erp-card">
+            <h4 style="margin-top:0; border-bottom: 1px solid var(--border); padding-bottom: 10px;">1. Thông Tin Chung</h4>
+            <div class="erp-filter-bar">
+                <div class="erp-form-group">
+                    <label>Nhân Viên Nhập (Tự động)</label>
+                    <input type="text" class="erp-input" value="[Auto] @User.Identity.Name" disabled />
+                    <input type="hidden" asp-for="MaNV" value="1" />
+                </div>
+                <div class="erp-form-group">
+                    <label>Ngày Nhập</label>
+                    <input type="text" class="erp-input" value="@DateTime.Now.ToString("dd/MM/yyyy HH:mm")" disabled />
+                </div>
+                <div class="erp-form-group" style="grid-column: span 2;">
+                    <label>Ghi Chú</label>
+                    <input asp-for="GhiChu" class="erp-input" placeholder="Hợp đồng số #..., Nhập hàng quý 3..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="erp-card">
+            <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 15px;">
+                <h4 style="margin:0;">2. Chi Tiết Sản Phẩm (Line Items)</h4>
+                <button type="button" class="btn btn-secondary" id="btnAddRow">+ Thêm dòng</button>
+            </div>
+            
+            <div class="erp-table-wrapper">
+                <table class="erp-table" id="lineItemsTable">
+                    <thead>
+                        <tr>
+                            <th width="30%">Chuyến Bay</th>
+                            <th width="20%">Hạng Dịch Vụ</th>
+                            <th width="15%">Số Lượng</th>
+                            <th width="15%">Giá Nhập (VNĐ)</th>
+                            <th width="15%" class="text-right">Thành Tiền</th>
+                            <th width="5%"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="erp-card" style="text-align: right; background-color: #F8FAFC;">
+            <div style="font-size: 1.1rem; margin-bottom: 10px;">
+                Tổng Số Lượng Nhập: <strong id="summaryTotalQty">0</strong>
+            </div>
+            <div style="font-size: 1.5rem; color: var(--primary);">
+                Tổng Giá Trị: <strong id="summaryGrandTotal">0 VNĐ</strong>
+            </div>
+        </div>
+
+        <div class="text-right">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy bỏ</a>
+            <button type="submit" class="btn btn-primary" style="margin-left: 10px;">Xác Nhận Nhập Kho</button>
+        </div>
+    </form>
+</div>
+
+<template id="rowTemplate">
+    <tr>
+        <td>
+            <select name="Items[0].MaChuyenBay" class="erp-select" required>
+                <option value="">-- Chọn chuyến bay --</option>
+                @foreach (var item in ViewBag.Flights)
+                {
+                    <option value="@item.MaChuyenBay">@item.Display</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select name="Items[0].MaHangDichVu" class="erp-select" required>
+                @foreach (var item in ViewBag.ServiceClasses)
+                {
+                    <option value="@item.MaHangDichVu">@item.TenHang</option>
+                }
+            </select>
+        </td>
+        <td>
+            <input type="number" name="Items[0].SoLuong" class="erp-input input-qty" min="1" value="1" required />
+        </td>
+        <td>
+            <input type="number" name="Items[0].DonGiaNhap" class="erp-input input-price" min="0" value="0" required />
+        </td>
+        <td class="text-right font-bold row-total" style="color: var(--primary);">0</td>
+        <td>
+            <button type="button" class="btn btn-danger btn-remove-row" style="padding: 4px 8px;">&times;</button>
+        </td>
+    </tr>
+</template>
+
+<script src="~/js/Manager/Inventory/StockTransaction.js"></script>

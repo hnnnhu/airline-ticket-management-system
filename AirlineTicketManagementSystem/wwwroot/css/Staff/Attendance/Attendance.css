@@ -1,0 +1,539 @@
+﻿:root {
+    --att-primary: #1D4ED8; /* Màu xanh đậm cho nút */
+    --att-primary-light: #EFF6FF; /* Màu xanh nhạt nền */
+    --att-primary-text: #2563EB; /* Màu xanh biển cho chữ */
+
+    --att-success: #16A34A;
+    --att-danger: #DC2626;
+    --att-warning: #F59E0B;
+    --att-gray-100: #F3F4F6;
+    --att-gray-300: #D1D5DB;
+    --att-gray-500: #6B7280;
+    --att-gray-700: #374151;
+    --att-gray-800: #1F2937;
+    --att-bg: #F4F7FB; /* Màu nền web siêu nhạt giống thiết kế */
+    --att-radius: 12px; /* Bo góc chuẩn */
+}
+
+body {
+    background-color: var(--att-bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Layout Tổng thể */
+.att-wrapper {
+    padding: 30px 16px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.att-app-container {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+}
+
+.mt-3 {
+    margin-top: 16px;
+}
+
+.p-0 {
+    padding: 0 !important;
+}
+
+/* Header */
+.att-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.att-greeting {
+    font-size: 14px;
+    color: var(--att-gray-500);
+    margin: 0;
+}
+
+.att-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--att-gray-800);
+    margin: 0;
+}
+
+.att-clock {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--att-primary-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ========================================= */
+/* TAB NAVIGATION (PILL DESIGN MỚI)          */
+/* ========================================= */
+.att-tabs-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.att-segment-control {
+    display: inline-flex;
+    background-color: #F8FAFC;
+    border-radius: 9999px;
+    padding: 4px;
+    border: 1px solid #E2E8F0;
+}
+
+.segment-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 32px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--att-gray-500);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+    .segment-btn.active {
+        background-color: #E0F2FE;
+        color: #0284C7;
+    }
+
+/* ========================================= */
+/* CARDS VÀ THỐNG KÊ                         */
+/* ========================================= */
+.att-card {
+    background: white;
+    border-radius: var(--att-radius);
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #E2E8F0;
+}
+
+.att-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.history-stats {
+    padding: 12px;
+}
+
+.stat-item {
+    background: transparent;
+    padding: 12px 8px;
+    border-radius: 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+}
+
+    .stat-item.highlight {
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+    }
+
+.stat-label {
+    font-size: 11px;
+    color: var(--att-gray-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--att-gray-800);
+}
+
+/* ========================================= */
+/* BỘ LỌC TÌM KIẾM (FILTER)                  */
+/* ========================================= */
+.filter-card {
+    display: flex;
+    gap: 16px;
+}
+
+.filter-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .filter-group label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--att-gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+.select-wrapper {
+    position: relative;
+}
+
+.att-select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--att-gray-300);
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--att-gray-800);
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+
+    .att-select:focus {
+        border-color: var(--att-primary-text);
+    }
+
+/* Mũi tên dropdown giả */
+.select-wrapper::after {
+    content: "▼";
+    font-size: 10px;
+    color: var(--att-gray-500);
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* ========================================= */
+/* LỊCH SỬ ITEM CARD                         */
+/* ========================================= */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.history-item-card {
+    background: white;
+    border-radius: var(--att-radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    border: 1px solid #E2E8F0;
+}
+
+.history-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #F8FAFC;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #F1F5F9;
+    min-width: 65px;
+}
+
+    .history-date .day {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--att-primary-text);
+    }
+
+    .history-date .weekday {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--att-gray-500);
+        margin-top: 2px;
+    }
+
+.history-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.time-row {
+    display: flex;
+    gap: 16px;
+    font-size: 15px;
+    color: var(--att-gray-700);
+}
+
+    .time-row strong {
+        color: var(--att-gray-800);
+        font-weight: 700;
+    }
+
+/* ========================================= */
+/* BADGES (TAGS TRẠNG THÁI)                  */
+/* ========================================= */
+.att-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bg-gray-100 {
+    background-color: var(--att-gray-100);
+}
+
+.text-gray-700 {
+    color: var(--att-gray-700);
+}
+
+.text-gray-500 {
+    color: var(--att-gray-500);
+}
+
+.bg-blue-100 {
+    background-color: #DBEAFE;
+}
+
+.text-primary {
+    color: var(--att-primary-text);
+}
+
+.bg-green-100 {
+    background-color: #DCFCE7;
+}
+
+.text-success {
+    color: var(--att-success);
+}
+
+.bg-orange-100 {
+    background-color: #FEF3C7;
+}
+
+.text-warning {
+    color: var(--att-warning);
+}
+
+.bg-red-100 {
+    background-color: #FEE2E2;
+}
+
+.text-danger {
+    color: var(--att-danger);
+}
+
+
+/* ========================================= */
+/* NÚT CHẤM CÔNG HÔM NAY (TAB 1)             */
+/* ========================================= */
+.att-action-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+}
+
+.att-big-btn {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    .att-big-btn:disabled {
+        cursor: not-allowed;
+        transform: scale(0.95);
+        box-shadow: none;
+        opacity: 0.8;
+    }
+
+    .att-big-btn:not(:disabled):active {
+        transform: scale(0.95);
+    }
+
+.btn-primary {
+    background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+    color: white;
+    animation: pulse-primary 2s infinite;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #EF4444, #B91C1C);
+    color: white;
+}
+
+.btn-gray {
+    background: var(--att-gray-100);
+    color: var(--att-gray-500);
+    border: 2px dashed #D1D5DB;
+}
+
+.btn-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-icon {
+    font-size: 42px;
+}
+
+.btn-label {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.att-success-msg {
+    margin-top: 16px;
+    color: var(--att-success);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--att-gray-800);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .card-title i {
+        color: var(--att-primary-text);
+    }
+
+/* Timeline & Others */
+.att-timeline {
+    position: relative;
+    padding-left: 12px;
+    margin-top: 16px;
+}
+
+    .att-timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #E2E8F0;
+    }
+
+.timeline-item {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 20px;
+}
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+.timeline-dot {
+    position: absolute;
+    left: -4.5px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: currentColor;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px currentColor;
+}
+
+.timeline-content .time {
+    font-size: 13px;
+    color: var(--att-gray-500);
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.timeline-content .action {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--att-gray-800);
+}
+
+.device-list {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+    .device-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        color: var(--att-gray-800);
+        background: #F8FAFC;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+.text-muted {
+    color: #94A3B8;
+    width: 16px;
+    text-align: center;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--att-gray-500);
+    padding: 20px;
+    font-style: italic;
+    font-size: 14px;
+}
+
+.history-loader {
+    text-align: center;
+    padding: 30px;
+    color: var(--att-primary-text);
+    font-size: 24px;
+}
+
+@keyframes pulse-primary {
+    0% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 20px rgba(37, 99, 235, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+    }
+}

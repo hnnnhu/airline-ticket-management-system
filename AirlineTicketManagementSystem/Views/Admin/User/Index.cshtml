@@ -1,0 +1,191 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.AdminUser
+@{
+    Layout = "~/Views/Admin/Shared/AdminLayout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Admin/User.css">
+
+    <div class="user-management-container">
+    
+        <div class="page-header">
+            <div class="header-title">
+                <h2><i class="fa-solid fa-users-gear"></i> Quản trị tài khoản</h2>
+                <p>Quản lý quyền truy cập và trạng thái hoạt động của người dùng hệ thống.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="exportUsers()">
+                    <i class="fa-solid fa-file-export"></i> Xuất Excel
+                </button>
+                <button class="btn btn-primary" onclick="openModal()">
+                    <i class="fa-solid fa-user-plus"></i> Thêm tài khoản mới
+                </button>
+            </div>
+        </div>
+
+        <div class="filter-card">
+            <div class="filter-layout">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên đăng nhập, email..." value="@Model.Search" />
+                </div>
+
+                <div class="filter-controls">
+                    <select id="roleFilter" class="custom-select">
+                        <option value="">-- Tất cả vai trò --</option>
+                        @if (Model.Roles != null)
+                        {
+                            foreach (var role in Model.Roles)
+                            {
+                                <option value="@role.MaVaiTro" selected="@(Model.RoleFilter == role.MaVaiTro)">@role.TenVaiTro</option>
+                            }
+                        }
+                    </select>
+
+                    <select id="statusFilter" class="custom-select">
+                        <option value="">-- Trạng thái --</option>
+                        <option value="true" selected="@(Model.StatusFilter == true)">Đang hoạt động</option>
+                        <option value="false" selected="@(Model.StatusFilter == false)">Đã khóa</option>
+                    </select>
+
+                    <button class="btn btn-apply" onclick="applyFilter()">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Người dùng</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tham gia</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Users != null && Model.Users.Any())
+                    {
+                        foreach (var u in Model.Users)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">@u.Username.Substring(0, 1).ToUpper()</div>
+                                        <div class="user-details">
+                                            <strong class="user-name">@u.Username</strong>
+                                            <span class="user-email">@u.Email</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge-role">@u.VaiTro</span></td>
+                                <td>
+                                    <span class="status-indicator @(u.TrangThai ? "active" : "locked")">
+                                        @(u.TrangThai ? "Hoạt động" : "Bị khóa")
+                                    </span>
+                                </td>
+                                <td><span class="date-text">@u.NgayTao.ToString("dd/MM/yyyy")</span></td>
+                                <td class="text-center">
+                                    <div class="action-buttons">
+                                        <button class="btn-icon edit" title="Chỉnh sửa tài khoản" onclick="editUser(@u.MaTK)">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                        <button class="btn-icon lock" title="@(u.TrangThai ? "Khóa tài khoản" : "Mở khóa")" onclick="toggleStatus(@u.MaTK, @(u.TrangThai.ToString().ToLower()))">
+                                            <i class="fa-solid @(u.TrangThai ? "fa-lock" : "fa-lock-open")"></i>
+                                        </button>
+                                        <button class="btn-icon delete" title="Xóa tài khoản" onclick="deleteUser(@u.MaTK, '@u.Username')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <div style="padding: 30px 0; text-align: center; color: #64748b;">
+                                    <i class="fa-solid fa-inbox" style="font-size: 32px; margin-bottom: 10px;"></i>
+                                    <p>Không tìm thấy tài khoản nào phù hợp.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 0)
+        {
+            <div class="pagination-wrapper">
+                <div class="page-info">
+                    Hiển thị trang <strong>@Model.CurrentPage</strong> trên tổng <strong>@Model.TotalPages</strong> trang
+                </div>
+                <div class="page-numbers">
+                    <button class="page-btn" @(Model.CurrentPage <= 1 ? "disabled" : "") onclick="changePage(-1)">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <button class="page-btn @(i == Model.CurrentPage ? "active" : "")" onclick="goToPage(@i)">@i</button>
+                    }
+
+                    <button class="page-btn" @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "") onclick="changePage(1)">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="userModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm tài khoản mới</h3>
+                <button class="close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        
+            <div class="modal-body">
+                <input type="hidden" id="userId" value="0" />
+            
+                <div class="form-group">
+                    <label>Tên đăng nhập <span class="text-danger">*</span></label>
+                    <input type="text" id="username" class="form-control" placeholder="Nhập username..." required />
+                </div>
+
+                <div class="form-group">
+                    <label>Email <span class="text-danger">*</span></label>
+                    <input type="email" id="email" class="form-control" placeholder="example@aerogate.com" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Vai trò <span class="text-danger">*</span></label>
+                    <select id="userRole" class="form-control" required>
+                        <option value="">-- Chọn vai trò --</option>
+                        @if (Model.Roles != null)
+                        {
+                            foreach (var role in Model.Roles)
+                            {
+                                <option value="@role.MaVaiTro">@role.TenVaiTro</option>
+                            }
+                        }
+                    </select>
+                </div>
+            
+                <div class="modal-alert">
+                    <i class="fa-solid fa-circle-info"></i> Mật khẩu mặc định cho tài khoản mới là: <strong>123456</strong>
+                </div>
+            </div>
+        
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Hủy bỏ</button>
+                <button class="btn btn-primary" onclick="saveUser()"><i class="fa-solid fa-floppy-disk"></i> Lưu thông tin</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/Admin/User/UserManagement.js"></script>

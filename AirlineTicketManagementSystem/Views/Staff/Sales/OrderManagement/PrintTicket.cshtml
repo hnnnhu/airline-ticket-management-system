@@ -1,0 +1,73 @@
+﻿@model AirlineTicketManagementSystem.Models.HoaDon
+
+@{
+    Layout = null; // Tắt layout mặc định để bản in sạch sẽ nhất
+    var firstTicket = Model.ChiTietHoaDons.FirstOrDefault()?.VeKhachHang?.Ve?.KhoVe?.ChuyenBay;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>E-Ticket - ORD@(Model.MaHoaDon.ToString("D6"))</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #e0e0e0; padding: 40px; margin: 0; }
+        .ticket { background: #fff; width: 800px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border: 1px solid #ccc; }
+        .ticket-header { background: #1E3A8A; color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .ticket-header h1 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 2px; }
+        .ticket-body { padding: 30px; display: flex; gap: 30px; }
+        .col { flex: 1; }
+        .label { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 4px; display: block; }
+        .value { font-size: 18px; font-weight: bold; color: #222; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .flight-route { text-align: center; margin: 30px 0; background: #f9f9f9; padding: 20px; border-radius: 8px; }
+        .flight-route h2 { margin: 0; color: #1E3A8A; font-size: 32px; }
+        
+        /* Ẩn background lúc in ra giấy cho tiết kiệm mực */
+        @@media print {
+            body { background: white; padding: 0; }
+            .ticket { box-shadow: none; border: none; width: 100%; }
+            .ticket-header { background: white !important; color: black !important; border-bottom: 2px solid #000; }
+            .flight-route h2 { color: black !important; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    <div class="ticket">
+        <div class="ticket-header">
+            <h1>BOARDING PASS</h1>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; opacity: 0.8;">Mã đặt chỗ / Booking Ref</div>
+                <div style="font-size: 24px; font-weight: bold;">ORD@(Model.MaHoaDon.ToString("D6"))</div>
+            </div>
+        </div>
+        
+        <div class="flight-route">
+            <h2>@(firstTicket?.SanBayDi?.MaIATA) &nbsp; ✈ &nbsp; @(firstTicket?.SanBayDen?.MaIATA)</h2>
+            <p style="margin: 10px 0 0; color: #555;">@(firstTicket?.HangHangKhong?.Ten) - Chuyến bay: <strong>@(firstTicket?.SoHieuMayBay)</strong></p>
+        </div>
+
+        <div class="ticket-body">
+            <div class="col">
+                <span class="label">Tên hành khách / Passenger Name</span>
+                <span class="value">@(Model.KhachHang != null ? $"{Model.KhachHang.Ho} {Model.KhachHang.Ten}" : "N/A")</span>
+                
+                <span class="label">Ngày bay / Date</span>
+                <span class="value">@(firstTicket?.NgayBay.ToString("dd/MM/yyyy") ?? "N/A")</span>
+            </div>
+            <div class="col">
+                <span class="label">Tổng thanh toán / Total Paid</span>
+                <span class="value">@(Model.ThanhTien.ToString("#,##0")) VNĐ</span>
+
+                <span class="label">Giờ khởi hành / Departure Time</span>
+                <span class="value">@(firstTicket?.GioBay.ToString(@"hh\:mm") ?? "N/A")</span>
+            </div>
+        </div>
+        
+        <div style="text-align: center; padding: 20px; border-top: 1px dashed #ccc; color: #888; font-size: 13px;">
+            Vui lòng có mặt tại sân bay trước 90 phút để làm thủ tục. Cảm ơn quý khách!
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+﻿@using AirlineTicketManagementSystem.Enums
+@model AirlineTicketManagementSystem.ViewModels.HR.PositionDetailVM
+
+<div class="drawer-detail-container">
+    <div class="role-hero-section">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="role-hero-icon shadow-sm">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="role-hero-info">
+                    <h3 class="role-title text-main fw-bold m-0 fs-18">@Model.TenVaiTro</h3>
+                    <div class="role-meta mt-1 fs-13 text-sub">
+                        <span class="fw-medium">ID: #@Model.Id.ToString("D3")</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="role-status">
+                @if (Model.TrangThai == TrangThaiVaiTro.HoatDong)
+                {
+                    <span class="badge-soft badge-soft-success"><i class="fas fa-circle fs-12 me-1"></i> Đang sử dụng</span>
+                }
+                else
+                {
+                    <span class="badge-soft badge-soft-danger"><i class="fas fa-circle fs-12 me-1"></i> Ngưng sử dụng</span>
+                }
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.MoTa))
+        {
+            <div class="role-description bg-light p-3 rounded mt-2 fs-13 text-sub">
+                @Model.MoTa
+            </div>
+        }
+    </div>
+
+    <div class="soft-kpi-grid mt-4">
+        <div class="soft-kpi-card kpi-total">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="kpi-label">Tổng nhân sự</span>
+                <i class="fas fa-users text-primary opacity-50"></i>
+            </div>
+            <span class="kpi-val">@Model.TongNhanVien</span>
+        </div>
+        <div class="soft-kpi-card kpi-active">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="kpi-label text-success">Đang làm việc</span>
+                <i class="fas fa-user-check text-success opacity-50"></i>
+            </div>
+            <span class="kpi-val text-success">@Model.DangHoatDong</span>
+        </div>
+        <div class="soft-kpi-card kpi-inactive">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="kpi-label text-danger">Đã nghỉ</span>
+                <i class="fas fa-user-times text-danger opacity-50"></i>
+            </div>
+            <span class="kpi-val text-danger">@Model.NgungHoatDong</span>
+        </div>
+    </div>
+
+    <div class="saas-tabs mt-4">
+        <button class="saas-tab active" onclick="positionManager.switchTab('tab-employees', this)">
+            Danh sách nhân sự (@Model.TongNhanVien)
+        </button>
+        <button class="saas-tab" onclick="positionManager.switchTab('tab-activity', this)">
+            Nhật ký hệ thống
+        </button>
+    </div>
+
+    <div class="tab-content-container mt-3 pb-4">
+        
+        <div id="tab-employees" class="tab-content active">
+            @if (Model.Employees != null && Model.Employees.Any())
+            {
+                <div class="saas-user-list">
+                    @foreach (var emp in Model.Employees)
+                    {
+                        <div class="user-list-item d-flex align-items-center justify-content-between py-2 border-bottom">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar-circle">
+                                    @(string.IsNullOrWhiteSpace(emp.HoTen) ? "U" : emp.HoTen.Substring(0, 1).ToUpper())
+                                </div>
+                                <div class="user-info-flex d-flex flex-column">
+                                    <span class="user-name fw-bold fs-14 text-main">@emp.HoTen</span>
+                                    <span class="user-email fs-12 text-sub">@emp.Email</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex align-items-center gap-3">
+                                @if (emp.TrangThai == TrangThaiNhanVien.DangLam)
+                                {
+                                    <span class="badge-soft badge-soft-success">Đang làm</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft badge-soft-danger">Đã nghỉ</span>
+                                }
+                                <button class="btn-action btn-sm text-danger" title="Gỡ khỏi chức vụ">
+                                    <i class="fas fa-minus-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <div class="empty-icon-wrapper mb-3">
+                        <i class="fas fa-folder-open fs-1 text-muted opacity-25"></i>
+                    </div>
+                    <h6 class="fw-bold text-main mb-1">Chưa có nhân sự</h6>
+                    <p class="fs-13 text-sub mb-0">Hiện tại chưa có nhân sự nào được gán chức vụ này.</p>
+                </div>
+            }
+        </div>
+        
+        <div id="tab-activity" class="tab-content">
+            @if (Model.NhatKy != null && Model.NhatKy.Any())
+            {
+                <div class="timeline-container ps-3 ms-2 mt-2">
+                    @foreach (var log in Model.NhatKy)
+                    {
+                        var markerClass = log.HanhDong == "CREATE" ? "bg-success" :
+                                          log.HanhDong == "UPDATE" ? "bg-primary" : "bg-danger";
+                        <div class="timeline-item position-relative pb-4">
+                            <div class="timeline-marker position-absolute rounded-circle border border-2 border-white @markerClass" style="width:12px; height:12px; left:-23px; top:4px; box-shadow: 0 0 0 2px var(--bg-app);"></div>
+                            <div class="timeline-content">
+                                <div class="fs-13 text-main">
+                                    <span class="fw-bold">@log.NguoiThucHien</span> @log.NoiDung
+                                </div>
+                                <div class="fs-12 text-sub mt-1">
+                                    <i class="far fa-clock me-1"></i> @log.ThoiGian.ToString("dd/MM/yyyy HH:mm:ss")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <p class="fs-13 text-sub mb-0">Chưa ghi nhận hoạt động nào.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

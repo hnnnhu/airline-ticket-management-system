@@ -1,0 +1,223 @@
+﻿@{
+    // 1. Nhận diện Controller hiện tại để Active Menu
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+
+    // 2. Phân nhóm Controller theo luồng nghiệp vụ
+    var salesControllers = new[] { "FlightSearch", "TicketOrder", "Payment" };
+    var customerControllers = new[] { "Customer", "Promotion" };
+    var toolControllers = new[] { "FlightStatus", "AirlineInfo" };
+    var accountControllers = new[] { "Profile", "Salary", "Leave" };
+
+    // 3. Trạng thái mở Submenu (Accordion)
+    bool isSalesOpen = salesControllers.Contains(currentController);
+    bool isCustomerOpen = customerControllers.Contains(currentController);
+    bool isToolOpen = toolControllers.Contains(currentController);
+    bool isAccountOpen = accountControllers.Contains(currentController);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="~/css/Staff/StaffLayout.css">
+        <title>AeroGate | Staff Portal</title>
+    </head>
+    <body>
+        <nav class="sidebar">
+            <header>
+                <div class="image-text">
+                    <span class="image">
+                        <img src="~/img/logoweb.png" alt="AeroGate Logo">
+                        </span>
+                        <div class="text header-text">
+                            <span class="name">AeroGate</span>
+                            <span class="profession">STAFF PORTAL</span>
+                        </div>
+                    </div>
+                    <i class='bx bx-chevron-left toggle'></i>
+                </header>
+
+                <div class="menu-bar">
+                    <div class="menu">
+                        <ul class="menu-links">
+                    
+                            <li class="nav-item cta-container">
+                                <a asp-area="Staff" asp-controller="TicketOrder" asp-action="Create" class="btn-cta">
+                                    <i class='bx bx-plus-circle icon'></i>
+                                    <span class="text">Tạo đơn đặt vé</span>
+                                </a>
+                                <span class="tooltip">Tạo đơn mới</span>
+                            </li>
+                            <li class="menu-label"><span class="text">Tổng quan</span></li>
+                            <li class="nav-item">
+                                <a asp-area="Staff" asp-controller="Dashboard" asp-action="Index"
+                                       class="nav-link single-link @(currentController == "Dashboard" ? "active" : "")">
+                                    <i class='bx bx-pie-chart-alt-2 icon'></i>
+                                    <span class="text nav-text">Dashboard</span>
+                                </a>
+                                <span class="tooltip">Dashboard</span>
+                            </li>
+
+                            <li class="menu-label"><span class="text">Bán vé</span></li>
+                            <li class="nav-item has-submenu @(isSalesOpen ? "open" : "")">
+                                <div class="nav-link @(isSalesOpen ? "active-parent" : "")">
+                                    <i class='bx bx-cart-alt icon'></i>
+                                    <span class="text nav-text">Quản lý bán vé</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Quản lý bán vé</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Staff"
+                                               asp-controller="FlightSearch"
+                                               asp-action="StandaloneSearch"
+                                            class="sub-link @(currentController == "FlightSearch" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-search'></i></div>
+                                            <span class="text">Tìm chuyến bay</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="OrderManagement" asp-action="Index" class="sub-link @(currentController == "TicketOrder" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-receipt'></i></div>
+                                            <span class="text">Danh sách đơn hàng</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-label"><span class="text">Khách hàng</span></li>
+                            <li class="nav-item has-submenu @(isCustomerOpen ? "open" : "")">
+                                <div class="nav-link @(isCustomerOpen ? "active-parent" : "")">
+                                    <i class='bx bx-user-pin icon'></i>
+                                    <span class="text nav-text">Chăm sóc khách hàng</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Khách hàng</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="Customer" asp-action="Index" class="sub-link @(currentController == "Customer" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-id-card'></i></div>
+                                            <span class="text">Hồ sơ khách hàng</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="PromotionLookup" asp-action="Index" class="sub-link @(currentController == "Promotion" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-gift'></i></div>
+                                            <span class="text">Tra cứu khuyến mãi</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-label"><span class="text">Tra cứu</span></li>
+                            <li class="nav-item has-submenu @(isToolOpen ? "open" : "")">
+                                <div class="nav-link @(isToolOpen ? "active-parent" : "")">
+                                    <i class='bx bx-planet icon'></i>
+                                    <span class="text nav-text">Thông tin hàng không</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Tra cứu bay</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="FlightAudit" asp-action="Index" class="sub-link @(currentController == "FlightAudit" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-timer'></i></div>
+                                            <span class="text">Tình trạng chuyến bay</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Staff"
+                                               asp-controller="AirlinePolicy"
+                                               asp-action="Index"
+                                               class="sub-link @(currentController == "AirlinePolicy" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-info-circle'></i></div>
+                                            <span class="text">Quy định hãng bay</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-label"><span class="text">QUICK ACTION</span></li>
+                            <li class="nav-item">
+                                <a asp-area="Staff" asp-controller="AttendanceDashboard" asp-action="Index" class="nav-link single-link text-success">
+                                    <i class='bx bx-fingerprint icon'></i>
+                                    <span class="text nav-text">Chấm công hôm nay</span>
+                                </a>
+                                <span class="tooltip text-success">Chấm công ngay</span>
+                            </li>
+                            <li class="menu-label"><span class="text">Cá nhân</span></li>
+                            <li class="nav-item has-submenu @(isAccountOpen ? "open" : "")">
+                                <div class="nav-link @(isAccountOpen ? "active-parent" : "")">
+                                    <i class='bx bx-user-circle icon'></i>
+                                    <span class="text nav-text">Tài khoản</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Tài khoản</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="UserProfile" asp-action="Index" class="sub-link @(currentController == "UserProfile" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-user'></i></div>
+                                            <span class="text">Hồ sơ cá nhân</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="Payroll" asp-action="Index" class="sub-link @(currentController == "Payroll" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-money'></i></div>
+                                            <span class="text">Lương & Thu nhập</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Staff" asp-controller="Leave" asp-action="Index" class="sub-link @(currentController == "Leave" ? "active" : "")">
+                                            <div class="sub-icon-box"><i class='bx bx-calendar-event'></i></div>
+                                            <span class="text">Đơn nghỉ phép</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item mode">
+                                <div class="nav-link mode-toggle" id="darkModeToggle">
+                                    <div class="mode-left">
+                                        <i class='bx bx-moon icon moon-icon'></i>
+                                        <span class="text nav-text mode-text">Dark Mode</span>
+                                    </div>
+                                    <div class="toggle-switch">
+                                        <span class="switch"></span>
+                                    </div>
+                                </div>
+                                <span class="tooltip mode-tooltip">Giao diện</span>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="/Account/Dangxuat" class="nav-link single-link text-error">
+                                    <i class='bx bx-log-out icon'></i>
+                                    <span class="text nav-text">Đăng xuất</span>
+                                </a>
+                                <span class="tooltip text-error">Đăng xuất</span>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <section class="home">
+                <div class="top-header">
+                    <div class="header-tools">
+                        <i class='bx bx-bell'></i>
+                    </div>
+                    <div class="header-user">
+                        <img src="~/img/staff-avatar.jpg" alt="Avatar" onerror="this.src='https://ui-avatars.com/api/?name=Staff&background=4F46E5&color=fff'" />
+                    </div>
+                </div>
+                <div class="content-area">
+                    @RenderBody()
+                </div>
+            </section>
+
+            @RenderSection("Scripts", required: false)
+            <script src="~/js/Staff/StaffLayout.js"></script>
+        </body>
+    </html>

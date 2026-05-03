@@ -1,0 +1,106 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Inventory
+@model StockTransactionViewModel
+
+@{
+    ViewData["Title"] = "Quản lý Nhập / Xuất Kho";
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Manager/Inventory/StockTransaction.css" />
+
+<div class="erp-container">
+    <div class="erp-header">
+        <h2>Quản lý Nhập / Xuất Kho</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="@Url.Action("CreateImport")" class="btn btn-primary">+ Phiếu Nhập</a>
+            <a href="@Url.Action("CreateExport")" class="btn btn-secondary">+ Phiếu Xuất</a>
+        </div>
+    </div>
+
+    <div class="erp-card">
+        <form method="get" asp-action="Index" class="erp-filter-bar">
+            <div class="erp-form-group" style="margin-bottom:0;">
+                <label>Mã phiếu / Ghi chú</label>
+                <input asp-for="Filter.ReceiptCode" class="erp-input" placeholder="Nhập mã..." />
+            </div>
+            <div class="erp-form-group" style="margin-bottom:0;">
+                <label>Loại Phiếu</label>
+                <select asp-for="Filter.TransactionType" class="erp-select">
+                    <option value="IMPORT">Phiếu Nhập Kho (IN)</option>
+                    <option value="EXPORT">Phiếu Xuất Kho (OUT)</option>
+                </select>
+            </div>
+            <div class="erp-form-group" style="margin-bottom:0;">
+                <label>Từ ngày</label>
+                <input type="date" asp-for="Filter.FromDate" class="erp-input" />
+            </div>
+            <div class="erp-form-group" style="margin-bottom:0;">
+                <label>Đến ngày</label>
+                <input type="date" asp-for="Filter.ToDate" class="erp-input" />
+            </div>
+            <div style="margin-bottom:0; padding-bottom: 2px;">
+                <button type="submit" class="btn btn-primary" style="width: 100%">Lọc Dữ Liệu</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="erp-card erp-table-wrapper" style="padding: 0; border: none;">
+        <table class="erp-table">
+            <thead>
+                <tr>
+                    <th>Mã Phiếu</th>
+                    <th>Loại</th>
+                    <th>Ngày Tạo</th>
+                    <th>Nhân Viên</th>
+                    <th class="text-right">Tổng SL</th>
+                    <th class="text-right">Tổng Tiền</th>
+                    <th>Trạng Thái</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.PagedTransactions.Items.Any())
+                {
+                    foreach (var item in Model.PagedTransactions.Items)
+                    {
+                        <tr>
+                            <td class="font-bold">@item.TransactionCode</td>
+                            <td><span class="badge @(item.TransactionType == "IMPORT" ? "badge-success" : "badge-warning")">@item.TransactionType</span></td>
+                            <td>@item.TransactionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.CreatedBy</td>
+                            <td class="text-right font-bold">@item.TotalQuantity</td>
+                            <td class="text-right">@item.TotalValue.ToString("N0")</td>
+                            <td>
+                                <span class="badge badge-success">@item.Status</span>
+                            </td>
+                            <td>
+                                <a href="@Url.Action("ImportDetail", new { id = item.TransactionId })" class="btn btn-secondary btn-view-detail">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            📦 Không có giao dịch nào phù hợp.<br /><br />
+                            <a href="@Url.Action("CreateImport")" class="btn btn-primary">Tạo phiếu nhập đầu tiên</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="erp-drawer-overlay" id="drawerOverlay"></div>
+<div class="erp-drawer" id="erpDrawer">
+    <div class="erp-drawer-header">
+        <h3 style="margin:0;">Chi Tiết Giao Dịch</h3>
+        <button id="closeDrawer" class="btn btn-secondary" style="border:none; background:transparent; font-size:1.2rem;">&times;</button>
+    </div>
+    <div class="erp-drawer-body" id="drawerBody">
+    </div>
+</div>
+
+<script src="~/js/Manager/Inventory/StockTransaction.js"></script>

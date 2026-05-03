@@ -1,0 +1,227 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.LeaveViewModels.Dashboard
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý nghỉ phép";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/Manager/HR/Leave.css">
+
+    <div class="page-container">
+        <div class="header-wrapper">
+            <div>
+                <h1 class="page-title">Quản lý nghỉ phép</h1>
+                <p class="page-subtitle">Quản lý và theo dõi đơn nghỉ phép của nhân viên</p>
+            </div>
+            <div class="header-actions">
+                <a href="/hr/leave/export@(Context.Request.QueryString)" class="btn-secondary">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </a>
+                <a href="/hr/leave/create" class="btn-primary-custom">
+                    <i class="fas fa-plus"></i> Tạo đơn nghỉ
+                </a>
+            </div>
+        </div>
+
+        <div class="top-section">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon text-primary"><i class="fas fa-inbox"></i></div>
+                    <div>
+                        <div class="kpi-title">Tổng đơn tháng này</div>
+                        <div class="kpi-value">@Model.Kpis.TongDon</div>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-highlight">
+                    <div class="kpi-icon text-warning"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <div class="kpi-title text-warning">Cần xử lý (Pending)</div>
+                        <div class="kpi-value">@Model.Kpis.ChoDuyet</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon text-success"><i class="fas fa-check-circle"></i></div>
+                    <div>
+                        <div class="kpi-title">Đã duyệt</div>
+                        <div class="kpi-value text-success">@Model.Kpis.DaDuyet</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon text-info"><i class="fas fa-users-slash"></i></div>
+                    <div>
+                        <div class="kpi-title">Nhân viên nghỉ hôm nay</div>
+                        <div class="kpi-value text-info">@Model.Kpis.NhanVienNghiHomNay</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-container">
+                    <canvas id="leaveDonutChart"
+                            data-pending="@Model.AnalyticsData.ChoDuyet"
+                            data-approved="@Model.AnalyticsData.DaDuyet"
+                            data-rejected="@Model.AnalyticsData.TuChoi"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <form method="get" action="/hr/leave" class="filter-bar">
+            <div class="search-wrapper">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" name="Keyword" class="form-control search-input" placeholder="Tìm kiếm nhân viên..." value="@Model.Filter.Keyword">
+            </div>
+            <select name="TrangThai" class="form-control">
+                <option value="">Tất cả trạng thái</option>
+                <option value="ChoDuyet" selected="@(Model.Filter.TrangThai == "ChoDuyet")">Chờ duyệt</option>
+                <option value="DaDuyet" selected="@(Model.Filter.TrangThai == "DaDuyet")">Đã duyệt</option>
+                <option value="TuChoi" selected="@(Model.Filter.TrangThai == "TuChoi")">Từ chối</option>
+            </select>
+            <select name="LoaiNghi" class="form-control">
+                <option value="">Tất cả loại nghỉ</option>
+                <option value="NghiPhepNam" selected="@(Model.Filter.LoaiNghi == "NghiPhepNam")">Nghỉ phép năm</option>
+                <option value="NghiKhongLuong" selected="@(Model.Filter.LoaiNghi == "NghiKhongLuong")">Nghỉ không lương</option>
+                <option value="NghiOm" selected="@(Model.Filter.LoaiNghi == "NghiOm")">Nghỉ ốm</option>
+            </select>
+            <div class="date-range-wrapper">
+                <input type="date" name="TuNgay" class="form-control date-picker" value="@Model.Filter.TuNgay?.ToString("yyyy-MM-dd")">
+                <span class="date-separator">-</span>
+                <input type="date" name="DenNgay" class="form-control date-picker" value="@Model.Filter.DenNgay?.ToString("yyyy-MM-dd")">
+            </div>
+            <button type="submit" class="btn-primary-custom">Lọc</button>
+        </form>
+
+        @if (Model.LichNghi != null && Model.LichNghi.Any())
+        {
+            <div class="calendar-mini-view">
+                <h3 class="section-title"><i class="far fa-calendar-alt"></i> Lịch nghỉ sắp tới</h3>
+                <div class="calendar-scroll">
+                    @foreach (var day in Model.LichNghi.Where(x => x.Ngay >= DateTime.Today).Take(7))
+                    {
+                        <div class="cal-day">
+                            <div class="cal-date">@day.Ngay.ToString("dd/MM")</div>
+                            <div class="cal-avatars">
+                                @foreach (var emp in day.NhanVienNghi.Take(3))
+                                {
+                                    <div class="avatar-sm" title="@emp.HoTen">@(emp.HoTen.Substring(0,1))</div>
+                                }
+                                @if (day.NhanVienNghi.Count > 3)
+                                {
+                                    <div class="avatar-sm more">+@(day.NhanVienNghi.Count - 3)</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="table-container">
+            <div id="bulkActionBar" class="bulk-action-bar hidden">
+                <span class="bulk-text"><span id="selectedCount">0</span> đơn được chọn</span>
+                <div class="bulk-buttons">
+                    <button type="button" class="btn-success-custom" onclick="handleBulkAction('Approve')"><i class="fas fa-check"></i> Duyệt hàng loạt</button>
+                    <button type="button" class="btn-danger-custom" onclick="handleBulkAction('Reject')"><i class="fas fa-times"></i> Từ chối hàng loạt</button>
+                </div>
+            </div>
+
+            <table class="saas-table">
+                <thead>
+                    <tr>
+                        <th class="text-center"><input type="checkbox" id="checkAll"></th>
+                        <th>Nhân viên</th>
+                        <th>Loại nghỉ</th>
+                        <th>Thời gian nghỉ</th>
+                        <th>Số ngày</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.DanhSachDon.Any())
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-container">
+                                    <i class="fas fa-inbox empty-icon"></i>
+                                    <div class="empty-text">Không tìm thấy đơn nghỉ phép nào</div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.DanhSachDon)
+                        {
+                            var badgeClass = item.TrangThai == "ChoDuyet" ? "badge-pending" : item.TrangThai == "DaDuyet" ? "badge-approved" : "badge-rejected";
+                            <tr class="table-row" onclick="openDrawer(@item.MaDonNghiPhep)">
+                                <td class="text-center" onclick="event.stopPropagation()">
+                                    @if (item.TrangThai == "ChoDuyet")
+                                    {
+                                        <input type="checkbox" class="check-item" value="@item.MaDonNghiPhep">
+                                    }
+                                </td>
+                                <td>
+                                    <div class="cell-nhanvien">
+                                        <div class="avatar">@(string.IsNullOrEmpty(item.TenNhanVien) ? "U" : item.TenNhanVien.Substring(0, 1))</div>
+                                        <div class="user-info">
+                                            <span class="user-name">@item.TenNhanVien</span>
+                                            <span class="user-email">@item.PhongBan</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-gray-700 font-medium">@item.LoaiNghi</td>
+                                <td class="cell-thoigian">@item.NgayBatDau.ToString("dd/MM") &rarr; @item.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                                <td class="cell-songay"><strong>@item.SoNgayNghi</strong> ngày</td>
+                                <td>
+                                    <span class="status-badge @badgeClass">
+                                        @if (item.TrangThai == "ChoDuyet")
+                                        {
+                                            <i class="fas fa-circle badge-dot"></i>
+                                        }
+                                        @item.TrangThaiText
+                                    </span>
+                                </td>
+                                <td onclick="event.stopPropagation()">
+                                    <div class="cell-actions">
+                                        @if (item.TrangThai == "ChoDuyet")
+                                        {
+                                            <button class="btn-success-custom btn-sm" onclick="submitSingleAction(@item.MaDonNghiPhep, 'Approve')" title="Duyệt"><i class="fas fa-check"></i></button>
+                                            <button class="btn-danger-custom btn-sm" onclick="promptSingleReject(@item.MaDonNghiPhep)" title="Từ chối"><i class="fas fa-times"></i></button>
+                                        }
+                                        <button class="btn-secondary btn-sm" onclick="openDrawer(@item.MaDonNghiPhep)" title="Xem chi tiết"><i class="fas fa-eye"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="drawer-panel" id="detailDrawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">Chi tiết đơn nghỉ phép</h3>
+            <button class="btn-icon" onclick="closeDrawer()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="drawer-body" id="drawerBody">
+            <div class="skeleton-loader" id="drawerSkeleton">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line short"></div>
+            </div>
+            <div id="drawerContent" class="hidden">
+            </div>
+        </div>
+
+        <div class="drawer-footer hidden" id="drawerFooter">
+            <button class="btn-danger-custom flex-1" onclick="promptRejectFromDrawer()" id="btnRejectDrawer">Từ chối</button>
+            <button class="btn-success-custom flex-1" onclick="approveFromDrawer()" id="btnApproveDrawer">Phê duyệt</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/Manager/HR/Leave.js"></script>

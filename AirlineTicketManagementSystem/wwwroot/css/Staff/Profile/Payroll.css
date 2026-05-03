@@ -1,0 +1,573 @@
+﻿/* =========================================
+   1. DESIGN TOKENS (SaaS 2026 System)
+   ========================================= */
+:root {
+    /* Spacing: 8pt Grid */
+    --sp-1: 8px;
+    --sp-2: 16px;
+    --sp-3: 24px;
+    --sp-4: 32px;
+    --sp-5: 40px;
+    /* Palette: Deep Emerald Enterprise */
+    --pr-surface: #F8FAFC;
+    --pr-card: #FFFFFF;
+    --pr-text-main: #0F172A;
+    --pr-text-muted: #64748B;
+    --pr-border: #E2E8F0;
+    --pr-emerald: #059669;
+    --pr-emerald-dark: #047857;
+    --pr-amber: #D97706;
+    --pr-rose: #E11D48;
+    --pr-blue: #2563EB;
+    /* Typography */
+    --pr-font: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Elevation */
+    --pr-shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+    --pr-shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.025);
+    --pr-shadow-hero: 0 20px 25px -5px rgba(5,150,105,0.2), 0 10px 10px -5px rgba(5,150,105,0.1);
+    --pr-radius-lg: 16px;
+    --pr-radius-xl: 24px;
+    --pr-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background-color: var(--pr-surface);
+    font-family: var(--pr-font);
+    color: var(--pr-text-main);
+    -webkit-font-smoothing: antialiased;
+}
+
+.pr-app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--sp-4) var(--sp-3);
+    padding-bottom: 120px;
+}
+
+/* =========================================
+   2. TYPOGRAPHY & UTILS
+   ========================================= */
+.pr-num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.pr-text-huge {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.pr-currency {
+    font-size: 24px;
+    font-weight: 600;
+    margin-left: 4px;
+    opacity: 0.9;
+}
+
+.pr-text-gross {
+    color: var(--pr-amber);
+}
+
+.pr-text-danger {
+    color: var(--pr-rose);
+}
+
+.pr-text-emerald {
+    color: var(--pr-emerald);
+}
+
+.amber-text {
+    color: var(--pr-amber);
+}
+
+.rose-text {
+    color: var(--pr-rose);
+}
+
+.pr-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+}
+
+.pr-subtitle {
+    font-size: 14px;
+    color: var(--pr-text-muted);
+    margin: 0;
+}
+
+/* =========================================
+   3. BENTO GRID SYSTEM
+   ========================================= */
+.pr-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+}
+
+.pr-bento-box {
+    background: var(--pr-card);
+    border-radius: var(--pr-radius-lg);
+    padding: var(--sp-3);
+    box-shadow: var(--pr-shadow-card);
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    transition: var(--pr-transition);
+    display: flex;
+    flex-direction: column;
+}
+
+    .pr-bento-box:hover {
+        box-shadow: var(--pr-shadow-hover);
+        transform: translateY(-2px);
+    }
+
+/* Grid Spans */
+.pr-col-12 {
+    grid-column: span 12;
+}
+
+.pr-col-8 {
+    grid-column: span 8;
+}
+
+.pr-col-7 {
+    grid-column: span 7;
+}
+
+.pr-col-6 {
+    grid-column: span 6;
+}
+
+.pr-col-5 {
+    grid-column: span 5;
+}
+
+.pr-col-4 {
+    grid-column: span 4;
+}
+
+/* =========================================
+   4. HERO BLOCK (GLASS & EMERALD)
+   ========================================= */
+.pr-box-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--pr-emerald) 0%, var(--pr-emerald-dark) 100%);
+    color: white;
+    box-shadow: var(--pr-shadow-hero);
+    border: none;
+    padding: var(--sp-4);
+    justify-content: space-between;
+}
+
+.pr-hero-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.pr-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--sp-2);
+}
+
+.pr-label-light {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.pr-badge-glass {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Glass Buttons */
+.pr-quick-actions {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+}
+
+.pr-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--pr-transition);
+    border: none;
+}
+
+.pr-btn-glass-solid {
+    background: #FFFFFF;
+    color: var(--pr-emerald-dark);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+    .pr-btn-glass-solid:hover {
+        background: #F8FAFC;
+        transform: translateY(-1px);
+    }
+
+.pr-btn-glass-outline {
+    background: rgba(255,255,255,0.1);
+    color: #FFF;
+    border: 1px solid rgba(255,255,255,0.3);
+    backdrop-filter: blur(4px);
+}
+
+    .pr-btn-glass-outline:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+.pr-btn-primary {
+    background: var(--pr-emerald);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.pr-glow-effect {
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* =========================================
+   5. MODULAR ELEMENTS (Summary, Breakdown)
+   ========================================= */
+.pr-summary-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.pr-box-sm {
+    padding: var(--sp-3);
+    flex: 1;
+    justify-content: center;
+}
+
+.pr-icon-sm {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 8px;
+}
+
+.pr-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pr-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.pr-amount {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 8px;
+    display: block;
+}
+
+/* Borderless Data List */
+.pr-flex-row {
+    flex-direction: row;
+    gap: var(--sp-3);
+}
+
+.pr-detail-column {
+    flex: 1;
+}
+
+.pr-detail-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 var(--sp-2) 0;
+}
+
+.pr-list-borderless {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .pr-list-borderless li {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 8px;
+        font-size: 14px;
+        border-radius: 8px;
+        transition: var(--pr-transition);
+        margin-bottom: 2px;
+    }
+
+        .pr-list-borderless li:hover {
+            background: var(--pr-surface);
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+.pr-item-val {
+    font-weight: 600;
+}
+
+/* Chart Containers */
+.pr-chart-container-sm {
+    width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pr-chart-container-md {
+    height: 220px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* =========================================
+   6. HISTORY TIMELINE
+   ========================================= */
+.pr-history-header {
+    margin-bottom: var(--sp-3);
+}
+
+.pr-timeline-scroller {
+    display: flex;
+    gap: var(--sp-2);
+    overflow-x: auto;
+    padding-bottom: var(--sp-2);
+    scroll-snap-type: x mandatory;
+}
+
+    .pr-timeline-scroller::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .pr-timeline-scroller::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 10px;
+    }
+
+.pr-timeline-card {
+    min-width: 160px;
+    padding: var(--sp-2);
+    border-radius: var(--pr-radius-lg);
+    border: 1px solid var(--pr-border);
+    scroll-snap-align: start;
+    transition: var(--pr-transition);
+    cursor: default;
+    background: var(--pr-surface);
+}
+
+    .pr-timeline-card:hover {
+        border-color: var(--pr-emerald);
+        background: #FFF;
+        box-shadow: var(--pr-shadow-card);
+        transform: translateY(-2px);
+    }
+
+.pr-tl-month {
+    font-size: 12px;
+    color: var(--pr-text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.pr-tl-net {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.pr-trend {
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.trend-up {
+    background: #ECFDF5;
+    color: var(--pr-emerald-dark);
+}
+
+.trend-down {
+    background: #FFF1F2;
+    color: var(--pr-rose);
+}
+
+.trend-flat {
+    background: #F1F5F9;
+    color: var(--pr-text-muted);
+}
+
+/* =========================================
+   7. HEADER & UTILS
+   ========================================= */
+.pr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.pr-filter-group {
+    display: flex;
+    gap: var(--sp-2);
+}
+
+.pr-select {
+    padding: 10px 16px;
+    border: 1px solid var(--pr-border);
+    border-radius: 10px;
+    background: var(--pr-card);
+    font-weight: 500;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    transition: var(--pr-transition);
+}
+
+    .pr-select:focus {
+        border-color: var(--pr-emerald);
+        box-shadow: 0 0 0 3px rgba(5,150,105,0.1);
+    }
+
+.pr-state-wrapper {
+    text-align: center;
+    padding: 80px 20px;
+    background: var(--pr-card);
+    border-radius: var(--pr-radius-xl);
+    box-shadow: var(--pr-shadow-card);
+    margin-top: var(--sp-4);
+}
+
+.pr-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto var(--sp-3) auto;
+}
+
+.danger-bg {
+    background: #FFE4E6;
+}
+
+.neutral-bg {
+    background: #F1F5F9;
+}
+
+/* =========================================
+   8. MOBILE RESPONSIVE
+   ========================================= */
+.pr-mobile-sticky {
+    display: none;
+}
+
+@media (max-width: 992px) {
+    .pr-col-8, .pr-col-4, .pr-col-7, .pr-col-5 {
+        grid-column: span 12;
+    }
+
+    .pr-summary-stack {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 768px) {
+    .pr-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sp-3);
+    }
+
+    .pr-filter-group {
+        width: 100%;
+    }
+
+    .pr-select {
+        flex: 1;
+    }
+
+    .pr-summary-stack {
+        flex-direction: column;
+    }
+
+    .pr-flex-row {
+        flex-direction: column;
+    }
+
+    .pr-chart-container-sm {
+        margin: 0 auto;
+        width: 200px;
+    }
+
+    .pr-text-huge {
+        font-size: 36px;
+    }
+
+    .pr-mobile-sticky {
+        display: block;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--pr-border);
+        padding: 16px 24px;
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+        z-index: 100;
+        box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+    }
+
+    .pr-sticky-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .pr-sticky-flex span {
+            font-size: 13px;
+            color: var(--pr-text-muted);
+            font-weight: 500;
+        }
+
+        .pr-sticky-flex strong {
+            font-size: 20px;
+        }
+}

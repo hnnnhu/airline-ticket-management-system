@@ -1,0 +1,260 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.AttendanceViewModels.Dashboard
+@using AirlineTicketManagementSystem.ViewModels.HR
+
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý Chấm công";
+}
+
+<link rel="stylesheet" href="~/css/Manager/HR/Atttendance.css">
+
+    <div class="attendance-container">
+        <header class="attendance-header">
+            <div class="header-main">
+                <h1>Quản lý Chấm công</h1>
+                <p class="subtitle"><i data-lucide="clock" class="icon-sm"></i> Cập nhật lúc: @Model.LastSync.ToString("HH:mm - dd/MM/yyyy")</p>
+            </div>
+
+            <form asp-action="Index" method="get" id="filterForm" class="smart-toolbar">
+                <div class="filter-box">
+                    <i data-lucide="calendar" class="icon-muted"></i>
+                    <input type="date" name="TuNgay" value="@Model.Filter.TuNgay.ToString("yyyy-MM-dd")" class="input-blank" title="Từ ngày">
+                    <span class="text-muted">-</span>
+                    <input type="date" name="DenNgay" value="@Model.Filter.DenNgay.ToString("yyyy-MM-dd")" class="input-blank" title="Đến ngày">
+                </div>
+
+                <select name="PhongBanId" class="filter-select">
+                    <option value="">🏢 Tất cả Phòng ban</option>
+                    <option value="1" selected="@(Model.Filter.PhongBanId == 1)">Phòng IT</option>
+                </select>
+
+                <select name="CaLamViecId" class="filter-select">
+                    <option value="">🕒 Tất cả Ca làm</option>
+                    <option value="1" selected="@(Model.Filter.CaLamViecId == 1)">Ca Sáng (08:00 - 17:00)</option>
+                    <option value="2" selected="@(Model.Filter.CaLamViecId == 2)">Ca Chiều (13:00 - 22:00)</option>
+                </select>
+
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" name="Keyword" value="@Model.Filter.Keyword" placeholder="Tên, Mã NV, Email...">
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i data-lucide="filter"></i> Lọc dữ liệu
+                </button>
+                <button type="button" class="btn-outline btn-icon" onclick="window.location.reload()" title="Tải lại trang">
+                    <i data-lucide="refresh-cw"></i>
+                </button>
+            </form>
+        </header>
+
+        <section class="kpi-dashboard">
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.TotalEmployees)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.PresentToday)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.Absent)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.NotCheckedOut)
+        
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.LateArrivals)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.EarlyLeaves)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.AvgWorkingHours)
+            @await Html.PartialAsync("~/Views/Manager/HR/Atttendance/_KpiCard.cshtml", Model.KpiDashboard.OtHours)
+        </section>
+
+        @if (Model.Alerts.Any())
+        {
+            <div class="alert-container">
+                @foreach (var alert in Model.Alerts)
+                {
+                    var isCritical = alert.Severity == AttendanceViewModels.AlertSeverity.Critical;
+                    <div class="alert-banner @(isCritical ? "alert-critical" : "alert-warning")">
+                        <div class="alert-content">
+                            <i data-lucide="@(isCritical ? "alert-octagon" : "alert-triangle")"></i>
+                            <span>@alert.Message</span>
+                        </div>
+                        <a href="@alert.ActionUrl" class="alert-link">Xử lý ngay <i data-lucide="arrow-right" class="icon-sm"></i></a>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="workspace-card">
+            <div class="workspace-header">
+                <div class="sort-wrapper">
+                    <span class="text-muted">Sắp xếp:</span>
+                    <select name="SortBy" form="filterForm" class="sort-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="Date" selected="@(Model.Filter.SortBy == "Date")">Ngày Mới nhất</option>
+                        <option value="OT" selected="@(Model.Filter.SortBy == "OT")">OT Nhiều nhất</option>
+                    </select>
+                </div>
+                <div class="view-toggles">
+                    <button class="btn-view active" title="Bảng"><i data-lucide="layout-list"></i></button>
+                    <button class="btn-view" title="Thời gian"><i data-lucide="bar-chart-horizontal"></i></button>
+                    <button class="btn-view" title="Lịch"><i data-lucide="calendar-days"></i></button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="hr-table">
+                    <thead>
+                        <tr>
+                            <th width="40"><input type="checkbox" id="checkAll"></th>
+                            <th>Nhân viên</th>
+                            <th>Ngày</th>
+                            <th>Ca làm</th>
+                            <th>Giờ ra/vào</th>
+                            <th>Giờ làm</th>
+                            <th>Trễ/Sớm</th>
+                            <th>Tăng ca</th>
+                            <th>Hình thức</th>
+                            <th>Trạng thái</th>
+                            <th class="text-right">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in Model.Records)
+                        {
+                            // Logic Avatar cực kỳ chắc chắn bằng Razor C#
+                            var initial = string.IsNullOrWhiteSpace(record.HoTen) ? "U" : record.HoTen.Substring(0, 1).ToUpper();
+                            bool hasAvatar = !string.IsNullOrWhiteSpace(record.Avatar) && !record.Avatar.Contains("default.png");
+
+                            <tr>
+                                <td><input type="checkbox" class="record-checkbox" value="@record.MaChamCong"></td>
+                                <td>
+                                    <div class="emp-cell">
+                                        @if (hasAvatar)
+                                        {
+                                            <img src="@record.Avatar" alt="Avatar" class="emp-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="emp-avatar-placeholder" style="display:none;">@initial</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="emp-avatar-placeholder">@initial</div>
+                                        }
+                                    
+                                        <div class="emp-info">
+                                            <p class="emp-name">@record.HoTen</p>
+                                            <p class="emp-id">Mã: @record.MaNV</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@record.Ngay.ToString("dd/MM/yyyy")</td>
+                                <td><span class="tag-shift">@record.CaLam</span></td>
+                                <td>
+                                    <div class="time-block">
+                                        <span class="time-text">@(record.GioVao?.ToString(@"hh\:mm") ?? "--:--")</span>
+                                        <i data-lucide="arrow-right" class="icon-xs text-muted"></i>
+                                        <span class="time-text">@(record.GioRa?.ToString(@"hh\:mm") ?? "--:--")</span>
+                                    </div>
+                                </td>
+                                <td class="font-medium">@record.ThoiGianLam</td>
+                                <td>
+                                    @if (record.SoPhutTre > 0)
+                                    {
+                                        <span class="tag-danger">Trễ @record.SoPhutTre p</span>
+                                        <br />
+                                    }
+                                    @if (record.SoPhutVeSom > 0)
+                                    {
+                                        <span class="tag-warning mt-1">Sớm @record.SoPhutVeSom p</span>
+                                    }
+                                    @if (record.SoPhutTre == 0 && record.SoPhutVeSom == 0)
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>@(record.GioOT > 0 ? $"{record.GioOT}h" : "-")</td>
+                                <td>@record.WorkMode</td>
+                                <td>
+                                    @{
+                                        string vnStatus = record.TrangThai switch
+                                        {
+                                            "On-time" => "Đúng giờ",
+                                            "Late" => "Đi trễ",
+                                            "Early Leave" => "Về sớm",
+                                            "Absent" => "Vắng mặt",
+                                            "In Progress" => "Đang làm",
+                                            _ => record.TrangThai
+                                        };
+                                    }
+                                    <span class="status-badge @record.StatusBadgeClass">@vnStatus</span>
+                                </td>
+                                <td class="text-right">
+                                    <button class="btn-icon-action" onclick="openDrawer(@record.MaChamCong)" title="Xem chi tiết">
+                                        <i data-lucide="chevron-right"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="bulkActionBar" class="bulk-toolbar hidden">
+            <div class="bulk-info">
+                <i data-lucide="check-square"></i>
+                <span>Đã chọn <b id="selectedCount">0</b> bản ghi</span>
+            </div>
+            <div class="bulk-actions">
+                <button onclick="submitBulkAction('Approve')" class="btn-success"><i data-lucide="check-circle"></i> Duyệt hợp lệ</button>
+                <button onclick="submitBulkAction('MarkAbsent')" class="btn-danger"><i data-lucide="x-circle"></i> Đánh vắng</button>
+                <div class="divider"></div>
+                <button onclick="closeBulk()" class="btn-ghost">Hủy bỏ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="drawer-panel" id="rightDrawer">
+        <div class="drawer-content" id="drawerContent"></div>
+    </div>
+
+    <script id="drawer-template" type="text/x-template">
+        <div class="drawer-header">
+        <div class="drawer-profile">
+        ${AvatarHTML}
+        <div class="drawer-emp-info">
+        <h3>${HoTen}</h3>
+        <p>${ChucVu}</p>
+        </div>
+        </div>
+        <button class="btn-close" onclick="closeDrawer()"><i data-lucide="x"></i></button>
+        </div>
+    
+        <div class="drawer-body">
+        <div class="drawer-summary">
+        <div class="d-flex-between">
+        <span class="text-muted">Ca làm việc:</span>
+        <span class="font-medium">${CaLam}</span>
+        </div>
+        <div class="d-flex-between mt-2">
+        <span class="text-muted">Tình trạng:</span>
+        <span class="text-danger font-medium">${TongPhutTre}</span>
+        </div>
+        </div>
+        
+        <h4 class="drawer-title"><i data-lucide="history" class="icon-sm"></i> Nhật ký thời gian</h4>
+        <div class="drawer-timeline">
+        ${TimelineHTML}
+        </div>
+
+        <h4 class="drawer-title mt-4"><i data-lucide="map-pin" class="icon-sm"></i> Vị trí & Thiết bị</h4>
+        <ul class="drawer-location">
+        <li><i data-lucide="navigation"></i> <span>${GpsLocation}</span></li>
+        <li><i data-lucide="monitor-smartphone"></i> <span>${DiaChiIP} <br><small class="text-muted">(${ThietBi})</small></span></li>
+        </ul>
+        
+        <div class="drawer-footer">
+        <button class="btn-primary w-100 mb-2"><i data-lucide="clock"></i> Chỉnh sửa giờ</button>
+        <button class="btn-outline w-100"><i data-lucide="message-square"></i> Thêm ghi chú</button>
+        </div>
+        </div>
+    </script>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        lucide.createIcons();
+        });
+    </script>
+    <script src="~/js/Manager/HR/Atttendance.js"></script>

@@ -1,0 +1,501 @@
+﻿/* ============================================================
+   1. DESIGN SYSTEM & ROOT VARIABLES
+   ============================================================ */
+:root {
+    /* Base Colors */
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --subtext: #64748b;
+    --border: #e2e8f0;
+    /* Business Colors - Chuẩn Brand AeroGate */
+    --primary: #2563eb; /* Doanh thu (Blue) */
+    --success: #10b981; /* Tăng trưởng/Lợi nhuận (Emerald) */
+    --danger: #ef4444; /* Cảnh báo/Rủi ro (Red) */
+    --warning: #f59e0b; /* Cảnh báo thấp (Amber) */
+    --purple: #7c3aed; /* Fill Rate (Violet) */
+    --pink: #db2777; /* Users (Pink) */
+    /* Layout Sizes */
+    --kpi-height: 110px;
+    --chart-main-h: 320px;
+    --chart-sub-h: 260px;
+}
+
+/* ============================================================
+   2. GLOBAL LAYOUT
+   ============================================================ */
+.dashboard-wrapper {
+    padding: 24px;
+    background: var(--bg);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+}
+
+.dashboard-header {
+    margin-bottom: 28px;
+    border-left: 5px solid var(--primary);
+    padding-left: 16px;
+}
+
+    .dashboard-header h1 {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .dashboard-header p {
+        color: var(--subtext);
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+/* ============================================================
+   3. KPI GRID & CARD SYSTEM (SAAS STYLE)
+   ============================================================ */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    height: var(--kpi-height);
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    transition: all 0.3s ease;
+}
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 20px -5px rgba(0,0,0,0.08);
+    }
+
+/* KPI Flex & Chart Container */
+.kpi-flex {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.kpi-chart {
+    width: 70px;
+    height: 45px;
+    position: relative; /* 🔥 bắt buộc cho Chart.js */
+    flex-shrink: 0;
+}
+
+    .kpi-chart canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+/* KPI Text Content */
+.kpi-val {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+    .kpi-val p {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--subtext);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 0;
+    }
+
+    .kpi-val h3 {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 4px 0;
+        letter-spacing: -0.02em;
+    }
+
+/* Trend Badge */
+.trend {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Màu sắc Border cho từng ô (Role-based) */
+.kpi-card.green {
+    border-top: 4px solid var(--success);
+    background: linear-gradient(to bottom, rgba(16,185,129,0.08), #fff);
+}
+
+.kpi-card.purple {
+    border-top: 4px solid var(--purple);
+    background: linear-gradient(to bottom, rgba(124,58,237,0.08), #fff);
+}
+
+.kpi-card.cyan {
+    border-top: 4px solid var(--primary);
+    background: linear-gradient(to bottom, rgba(37,99,235,0.08), #fff);
+}
+
+.kpi-card.pink {
+    border-top: 4px solid var(--pink);
+    background: linear-gradient(to bottom, rgba(219,39,119,0.08), #fff);
+}
+
+/* ============================================================
+   4. MAIN CONTENT GRID (NGHIỆP VỤ PHÂN BỔ)
+   ============================================================ */
+.main-content-grid {
+    display: grid;
+    /* Chia 3 cột bằng nhau cho hàng này */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.glass-panel {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+    transition: all 0.25s ease;
+    position: relative;
+}
+
+    .glass-panel:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+    }
+
+    .glass-panel h3 {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 18px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .glass-panel h3 i {
+            color: var(--primary);
+        }
+
+/* ============================================================
+   5. CHART HEIGHTS (FIXED AS REQUESTED)
+   ============================================================ */
+
+/* 1. Doanh thu theo ngày (To nhất) */
+.chart-main {
+    grid-column: span 2;
+}
+
+    .chart-main canvas {
+        height: var(--chart-main-h) !important;
+    }
+
+/* 2. Radial & Pie Charts */
+.chart-radial, .chart-pie {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Căn giữa biểu đồ trong panel */
+    justify-content: flex-start;
+    min-height: 400px; /* Chiều cao cố định để 2 ô bằng nhau */
+}
+
+    .chart-radial canvas, .chart-pie canvas {
+        height: var(--chart-sub-h) !important;
+    }
+
+/* Fix Radial đặc thù */
+.chart-radial-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: var(--chart-main-h); /* Đảm bảo bằng độ cao chart-main */
+    position: relative;
+}
+
+
+
+/* 3. Radial Info (Center Text) */
+.chart-center-info {
+    position: absolute;
+    top: 50%; /* Căn giữa hoàn hảo */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+    .chart-center-info span {
+        font-size: 12px;
+        color: var(--subtext);
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+    .chart-center-info h2 {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text);
+        letter-spacing: -1px;
+    }
+
+/* ============================================================
+   6. TABLES & OTHERS (FULL WIDTH MANAGEMENT)
+   ============================================================ */
+
+/* Top Chuyến bay & Sắp cất cánh */
+.table-top-flights, .table-upcoming {
+    grid-column: span 1;
+}
+
+/* Giao dịch gần nhất (Full width) */
+.table-recent-orders {
+    grid-column: span 2; /* Chiếm 2 phần bên trái */
+    min-height: 450px; /* Đảm bảo chiều cao tối thiểu */
+    display: flex;
+    flex-direction: column;
+}
+
+.table-upcoming {
+    grid-column: span 1; /* Chiếm 1 phần bên phải */
+    min-height: 450px; /* Ép chiều cao bằng bảng bên cạnh */
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+    .admin-table tr:hover {
+        background: rgba(37,99,235,0.04);
+        cursor: pointer;
+    }
+    .admin-table th {
+        text-align: left;
+        padding: 12px 10px;
+        font-size: 12px;
+        color: var(--subtext);
+        border-bottom: 2px solid var(--bg);
+    }
+
+    .admin-table td {
+        padding: 14px 10px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--bg);
+        color: var(--text);
+    }
+
+/* Status Pills */
+.status-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+    .status-pill.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .status-pill.pending {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+    }
+/* Container chính */
+/* ============================================================
+   7. ALERT SYSTEM - CONSOLIDATED & REFINED (AeroGate Style)
+ /* ================= CARD ================= */
+.card-alert {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* HEADER */
+.card-header-alert {
+    padding: 24px 28px 10px;
+}
+
+    .card-header-alert h5 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card-header-alert i {
+        color: #f59e0b;
+    }
+
+/* BODY */
+.card-body-alert {
+    padding: 0 20px 20px;
+    overflow-y: auto;
+}
+
+/* LIST */
+.list-alert {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container chính */
+.card-alert {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    border: 1px solid #f1f5f9;
+    height: 100%;
+}
+
+.card-header-alert {
+    padding: 20px 25px;
+    border-bottom: 1px solid #f8fafc;
+}
+
+    .card-header-alert h5 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+    }
+
+/* Từng mục cảnh báo */
+.alert-item {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    margin: 12px 15px;
+    border-radius: 18px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+    .alert-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+.alert-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-right: 15px;
+    flex-shrink: 0;
+    color: #fff; /* Màu icon luôn trắng trên nền đậm */
+}
+
+/* Nội dung văn bản */
+.alert-info {
+    flex: 1;
+}
+
+.alert-main-text {
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 4px;
+}
+
+.badge-type {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 8px;
+    margin-right: 8px;
+    text-transform: uppercase;
+}
+
+.alert-meta {
+    font-size: 11px;
+    color: #94a3b8;
+    display: flex;
+    gap: 10px;
+}
+
+/* ================= LEVEL COLORS (Xử lý lỗi màu) ================= */
+
+/* 🔴 CAO */
+.alert-item.cao {
+    background: #fef2f2;
+    border-left: 5px solid #ef4444;
+}
+
+    .alert-item.cao .alert-icon {
+        background: #ef4444;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+.badge-type.cao {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* 🟡 TRUNG BÌNH */
+.alert-item.trungbinh {
+    background: #fffbeb;
+    border-left: 5px solid #f59e0b;
+}
+
+    .alert-item.trungbinh .alert-icon {
+        background: #f59e0b;
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+    }
+
+.badge-type.trungbinh {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* 🔵 THẤP */
+.alert-item.thap {
+    background: #eff6ff;
+    border-left: 5px solid #3b82f6;
+}
+
+    .alert-item.thap .alert-icon {
+        background: #3b82f6;
+        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    }
+
+.badge-type.thap {
+    background: #dbeafe;
+    color: #1e40af;
+}
+#classRevenueChart, #ticketStatusChart {
+    width: 280px !important; /* Giới hạn chiều rộng */
+    height: 280px !important; /* Chiều cao phải bằng chiều rộng */
+    max-width: 100%;
+    margin: 0 auto 20px auto; /* Tạo khoảng cách với phần Legend bên dưới */
+    display: block;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #eee, #f5f5f5, #eee);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+}

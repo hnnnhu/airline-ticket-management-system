@@ -1,0 +1,243 @@
+﻿@{
+    // Lấy tên Controller và Area từ RouteData
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var currentArea = ViewContext.RouteData.Values["Area"]?.ToString();
+
+    // Danh sách các Controller con (Cập nhật lại theo cấu trúc mới)
+    var hrmControllers = new[] { "Employees", "AttendanceLeave", "Salary" };
+    var inventoryControllers = new[] { "TicketInventory", "StockTransaction", "Audit" };
+    var salesControllers = new[] { "Order", "Promotion" };
+    var crmControllers = new[] { "Customer", "Support" }; // Thêm mảng cho Khách hàng
+
+    // Kiểm tra trạng thái mở của từng menu
+    bool isHrmOpen = hrmControllers.Contains(currentController);
+    bool isInventoryOpen = inventoryControllers.Contains(currentController);
+    bool isSalesOpen = salesControllers.Contains(currentController);
+    bool isCrmOpen = crmControllers.Contains(currentController);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/css/Manager/ManagerLayout.css">
+        <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+        <title>AeroGate | Manager Portal</title>
+    </head>
+    <body>
+        <nav class="sidebar">
+            <header>
+                <div class="image-text">
+                    <span class="image">
+                        <img src="~/img/logoweb.png" alt="logo">
+                        </span>
+                        <div class="text header-text">
+                            <span class="name">AeroGate</span>
+                            <span class="profession">ERP MANAGER</span>
+                        </div>
+                    </div>
+                    <i class='bx bx-chevron-left toggle'></i>
+                </header>
+
+                <div class="menu-bar">
+                    <div class="menu">
+                        <ul class="menu-links">
+            
+                            <li class="menu-label">Tổng quan</li>
+            
+                            <li class="nav-item">
+                                <a asp-area="Manager" asp-controller="Dashboard" asp-action="Index"
+                                       class="nav-link single-link @(currentController == "Dashboard" ? "active" : "")">
+                                    <i class='bx bx-grid-alt icon'></i>
+                                    <span class="text nav-text">Dashboard</span>
+                                </a>
+                                <span class="tooltip">Dashboard</span>
+                            </li>
+
+                            <li class="menu-label">Nghiệp vụ cốt lõi</li>
+
+                            <li class="nav-item has-submenu @(isHrmOpen ? "open" : "")">
+                                <div class="nav-link">
+                                    <i class='bx bx-user-pin icon'></i>
+                                    <span class="text nav-text">Nhân sự (HRM)</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Nhân sự (HRM)</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Employees" asp-action="Index"
+                                               class="sub-link @(currentController == "Employees" ? "active" : "")">
+                                            <i class='bx bx-user sub-icon'></i>
+                                            <span class="text">Danh sách nhân viên</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Leave" asp-action="Index"
+                                               class="sub-link @(currentController == "Leave" ? "active" : "")">
+                                            <i class='bx bx-calendar-check sub-icon'></i>
+                                            <span class="text">Nghỉ phép</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Atttendance" asp-action="Index"
+                                               class="sub-link @(currentController == "Atttendance" ? "active" : "")">
+                                            <i class='bx bx-time-five sub-icon'></i>
+                                            <span class="text">Chấm công</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Payroll" asp-action="Index"
+                                               class="sub-link @(currentController == "Payroll" ? "active" : "")">
+                                            <i class='bx bx-money sub-icon'></i>
+                                            <span class="text">Bảng lương</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item has-submenu @(isInventoryOpen ? "open" : "")">
+                                <div class="nav-link">
+                                    <i class='bx bx-box icon'></i>
+                                    <span class="text nav-text">Kho vé (Inventory)</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Kho vé (Inventory)</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="TicketInventory" asp-action="Index"
+                                               class="sub-link @(currentController == "TicketInventory" ? "active" : "")">
+                                            <i class='bx bxs-plane sub-icon'></i>
+                                            <span class="text">Quản lý vé & Hãng bay</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager"
+                                               asp-controller="StockTransaction"
+                                               asp-action="Index"
+                                               class="sub-link @(currentController == "StockTransaction" ? "active" : "")">
+                                            <i class='bx bx-transfer sub-icon'></i>
+                                            <span class="text">Nhập/Xuất kho</span>
+                                        </a>
+                                    </li>
+                                   
+                                </ul>
+                            </li>
+
+                            <li class="nav-item has-submenu @(isSalesOpen ? "open" : "")">
+                                <div class="nav-link">
+                                    <i class='bx bx-receipt icon'></i>
+                                    <span class="text nav-text">Kinh doanh (Sales)</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Kinh doanh (Sales)</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Order" asp-action="Index"
+                                               class="sub-link @(currentController == "Order" ? "active" : "")">
+                                            <i class='bx bx-shopping-bag sub-icon'></i>
+                                            <span class="text">Quản lý đơn hàng</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Promotions" asp-action="Index"
+                                               class="sub-link @(currentController == "Promotions" ? "active" : "")">
+                                            <i class='bx bx-gift sub-icon'></i>
+                                            <span class="text">Chương trình khuyến mãi</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="menu-label">Khách hàng & Báo cáo</li>
+
+                            <li class="nav-item has-submenu @(isCrmOpen ? "open" : "")">
+                                <div class="nav-link">
+                                    <i class='bx bx-id-card icon'></i>
+                                    <span class="text nav-text">Khách hàng (CRM)</span>
+                                    <i class='bx bx-chevron-down icon-arrow'></i>
+                                </div>
+                                <span class="tooltip">Khách hàng (CRM)</span>
+                                <ul class="submenu">
+                                    <li>
+                                        <a asp-area="Enterprise" asp-controller="CustomerDashboard" asp-action="Index"
+                                               class="sub-link @(currentController == "CustomerDashboard" ? "active" : "")">
+                                            <i class='bx bx-group sub-icon'></i>
+                                            <span class="text">Dữ liệu khách hàng (Enterprise)</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-area="Manager" asp-controller="Support" asp-action="Index"
+                                               class="sub-link @(currentController == "Support" ? "active" : "")">
+                                            <i class='bx bx-support sub-icon'></i>
+                                            <span class="text">Hỗ trợ & Chăm sóc</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-area="Manager" asp-controller="MinimalDashboard" asp-action="Index"
+                                       class="nav-link single-link @(currentController == "MinimalDashboard" ? "active" : "")">
+                                    <i class='bx bx-bar-chart-alt-2 icon'></i>
+                                    <span class="text nav-text">Trung tâm Báo cáo</span>
+                                </a>
+                                <span class="tooltip">Trung tâm Báo cáo</span>
+                            </li>
+
+                        </ul>
+                    </div>
+
+                    <div class="bottom-content">
+                        <li class="nav-item">
+                            <a href="/Account/Profile" class="nav-link single-link">
+                                <i class='bx bx-cog icon'></i>
+                                <span class="text nav-text">Cá nhân</span>
+                            </a>
+                            <span class="tooltip">Cá nhân</span>
+                        </li>
+
+                        <li class="nav-item mode">
+                            <div class="nav-link mode-toggle" id="darkModeToggle">
+                                <div class="mode-left">
+                                    <i class='bx bx-moon icon moon-icon'></i>
+                                    <span class="text nav-text mode-text">Dark Mode</span>
+                                </div>
+                                <div class="toggle-switch">
+                                    <span class="switch"></span>
+                                </div>
+                            </div>
+                            <span class="tooltip mode-tooltip">Giao diện</span>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="/Account/Dangxuat" class="nav-link text-error">
+                                <i class='bx bx-log-out icon'></i>
+                                <span class="text nav-text">Đăng xuất</span>
+                            </a>
+                            <span class="tooltip text-error">Đăng xuất</span>
+                        </li>
+                    </div>
+                </div>
+            </nav>
+
+            <section class="home">
+                <div class="top-header">
+                    <div class="header-tools">
+                        <div class="header-icon"><i class='bx bx-bell'></i></div>
+                    </div>
+                    <div class="header-user">
+                        <img src="~/img/manager.jpg" alt="Avatar" />
+                    </div>
+                </div>
+
+                <div class="container-fluid content-area">
+                    @RenderBody()
+                    @RenderSection("Scripts", required: false)
+                </div>
+            </section>
+
+            <script src="~/js/Manager/ManagerLayout.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        </body>
+    </html>

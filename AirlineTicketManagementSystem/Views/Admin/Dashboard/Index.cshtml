@@ -1,0 +1,259 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.AdminDashboardVM
+@{
+    Layout = "~/Views/Admin/Shared/AdminLayout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin/Dashboard.css">
+
+    <div class="dashboard-wrapper">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <h1>Bảng Quản Trị AeroGate</h1>
+        <p>Thời gian thực: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+
+    <!-- KPI GRID -->
+    <div class="kpi-grid">
+
+        <!-- KPI 1: Doanh thu -->
+        <div class="kpi-card green">
+            <div class="kpi-flex">
+                <div class="kpi-chart">
+                    <canvas id="sparkRevenue"></canvas>
+                </div>
+                <div class="kpi-val">
+                    <p>Doanh thu tháng</p>
+                    <h3>@Model.DoanhThuThang.ToString("N0")đ</h3>
+                    <small class="trend @(Model.TyLeTangTruongDoanhThu >= 0 ? "up" : "down")">
+                        @(Model.TyLeTangTruongDoanhThu >= 0 ? "↑" : "↓")
+                        @Math.Abs(Model.TyLeTangTruongDoanhThu).ToString("0.0")%
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Load Factor -->
+        <div class="kpi-card purple">
+            <div class="kpi-flex">
+                <div class="kpi-chart">
+                    <canvas id="miniFillRate"></canvas>
+                </div>
+                <div class="kpi-val">
+                    <p>Tỷ lệ lấp đầy</p>
+                    <h3>@Model.TyLeLapDay.ToString("0.0")%</h3>
+                    <small>
+                        @Model.TongVeDaBan / @(Model.TongVeDaBan + Model.TongVeCon) ghế
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Profit -->
+        <div class="kpi-card cyan">
+            <div class="kpi-flex">
+                <div class="kpi-chart">
+                    <canvas id="miniProfit"></canvas>
+                </div>
+                <div class="kpi-val">
+                    <p>Biên lợi nhuận</p>
+                    <h3>
+                        @{
+                            var margin = Model.DoanhThuThang - Model.TongTienNhap;
+                            var marginPct = Model.DoanhThuThang == 0 ? 0 : (margin * 100.0m / Model.DoanhThuThang);
+                        }
+                        @marginPct.ToString("0.0")%
+                    </h3>
+                    <small>Lãi: @margin.ToString("N0")đ</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: User -->
+        <div class="kpi-card pink">
+            <div class="kpi-flex">
+                <div class="kpi-chart">
+                    <canvas id="miniUserGrowth"></canvas>
+                </div>
+                <div class="kpi-val">
+                    <p>Tài khoản mới</p>
+                    <h3>@Model.TaiKhoanMoi</h3>
+                    <small>
+                        Tổng: @Model.TongTaiKhoan • Khóa: @Model.TaiKhoanBiKhoa
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-content-grid">
+
+        <!-- CHART CHÍNH -->
+        <div class="glass-panel chart-main">
+            <h3><i class="fa-solid fa-chart-column"></i> Doanh thu theo ngày</h3>
+            <canvas id="dailyRevenueChart"></canvas>
+        </div>
+
+        <!-- ALERT -->
+            <div class="card-alert">
+                <div class="card-header-alert">
+                    <h5><i class="fas fa-shield-alt"></i> Cảnh báo hệ thống & Bảo mật</h5>
+                </div>
+                <div class="card-body-alert">
+                    @if (Model.CanhBaos != null && Model.CanhBaos.Any())
+                    {
+                        <div class="alert-list">
+                            @foreach (var alert in Model.CanhBaos)
+                            {
+                                // Chuyển đổi mức độ sang class CSS (xóa dấu và khoảng cách)
+                                var mucDoClass = alert.MucDo == "Trung bình" ? "trungbinh" :
+                                                 alert.MucDo == "Thấp" ? "thap" : "cao";
+
+                                <div class="alert-item @mucDoClass">
+                                    <div class="alert-icon">
+                                        @* Logic chọn Icon dựa trên Hành động tiếng Việt *@
+                                        <i class="fas @(alert.HanhDong == "Thêm mới" ? "fa-plus-circle" :
+                                                                                                                       alert.HanhDong == "Cập nhật" ? "fa-edit" :
+                                                                                                                       alert.HanhDong == "Xóa bỏ" ? "fa-trash-alt" : "fa-bell")">
+                                        </i>
+                                    </div>
+                                    <div class="alert-info">
+                                        <div class="alert-main-text">
+                                            <span class="badge-type @mucDoClass">@alert.Loai</span>
+                                            <strong>@alert.NoiDung</strong>
+                                        </div>
+                                        <div class="alert-meta">
+                                            <span><i class="far fa-clock"></i> @alert.ThoiGian.ToString("HH:mm - dd/MM")</span>
+                                            <span class="divider">|</span>
+                                            <span><i class="fas fa-user-shield"></i> @alert.NguoiThucHien</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert-empty">
+                            <i class="fas fa-check-circle"></i>
+                            <p>Hệ thống hiện tại an toàn</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        <!-- DONUT CƠ CẤU -->
+        <div class="glass-panel chart-radial-panel chart-radial">
+            <h3><i class="fa-solid fa-chart-doughnut"></i> Cơ cấu doanh thu</h3>
+
+            <canvas id="classRevenueChart"></canvas>
+
+            <div class="chart-center-info">
+                <span>Total</span>
+                <h2 id="radialTotalValue">0</h2>
+            </div>
+        </div>
+
+        <!-- PIE LOAD -->
+        <div class="glass-panel chart-pie">
+            <h3><i class="fa-solid fa-chart-pie"></i> Tỷ lệ bán vé</h3>
+            <canvas id="ticketStatusChart"></canvas>
+        </div>
+
+        <!-- TOP FLIGHTS -->
+        <div class="glass-panel table-top-flights">
+            <h3><i class="fa-solid fa-award"></i> Top chuyến bay</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Chuyến bay</th><th>Đã bán</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var cb in Model.TopChuyenBays)
+                    {
+                        <tr>
+                            <td>@cb.TenChuyenBay</td>
+                            <td><span class="stock-pill">@cb.SoVeDaBan</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TABLE FULL -->
+        <div class="glass-panel table-recent-orders">
+            <h3><i class="fa-solid fa-receipt"></i> Giao dịch gần nhất</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th><th>Khách</th><th>Tiền</th><th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hd in Model.HoaDonGanDays)
+                    {
+                        <tr>
+                            <td>#@hd.MaHoaDon</td>
+                            <td>@hd.TenKhachHang</td>
+                            <td>@hd.ThanhTien.ToString("N0")</td>
+                            <td>
+                                <span class="status-pill @(hd.TrangThai == "Đã thanh toán" ? "active" : "pending")">
+                                    @hd.TrangThai
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- UPCOMING -->
+        <div class="glass-panel table-upcoming">
+            <h3><i class="fa-solid fa-plane-up"></i> Sắp cất cánh</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Chuyến</th><th>Giờ</th><th>Trống</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var cb in Model.ChuyenBaySapBays)
+                    {
+                        <tr>
+                            <td>@cb.TenChuyenBay</td>
+                            <td>@cb.NgayBay.ToString("HH:mm")</td>
+                            <td><span class="stock-pill">@cb.VeConLai</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        window.rawData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+
+        labels = Model.NgayTrongThang ?? new List<string>(),
+
+        dailyRevenue = Model.DoanhThuTheoNgay?.Select(x => (double)x) ?? new List<double>(),
+
+        // ✅ FIX ĐÚNG
+        revenue7Days = Model.Revenue7Days ?? new List<double>(),
+
+        revPT = Model.DoanhThuPhoThong?.Select(x => (double)x) ?? new List<double>(),
+        revPTCC = Model.DoanhThuPhoThongCaoCap?.Select(x => (double)x) ?? new List<double>(),
+        revTG = Model.DoanhThuThuongGia?.Select(x => (double)x) ?? new List<double>(),
+        revHN = Model.DoanhThuHangNhat?.Select(x => (double)x) ?? new List<double>(),
+
+        userGrowth7Days = Model.TaiKhoanMoi7Ngay ?? new List<int>(),
+
+        sold = Model.VeDaBan,
+        empty = Model.VeConTrong,
+
+        // ✅ THÊM DÒNG NÀY
+        taiKhoanMoi = Model.TaiKhoanMoi
+
+    }));
+</script>
+    <script src="~/js/Admin/Dashboard/Dashboard.js"></script>

@@ -1,0 +1,163 @@
+﻿@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Quản lý khách hàng";
+}
+<link rel="stylesheet" href="~/css/Staff/Customer/Customer.css" />
+
+<div class="crm-container">
+    <header class="crm-header">
+        <div class="header-left">
+            <div class="search-bar">
+                <i data-lucide="search" class="icon"></i>
+                <input type="text" id="searchInput" placeholder="Tìm theo tên, SĐT, email..." autocomplete="off" />
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <div class="filter-system">
+                <select id="filterTier" class="chip-select">
+                    <option value="">Tất cả hạng</option>
+                    <option value="Thành viên">Thành viên</option>
+                    <option value="Bạc">Bạc</option>
+                    <option value="Vàng">Vàng</option>
+                    <option value="Bạch Kim">Bạch Kim</option>
+                    <option value="Kim Cương">Kim Cương</option>
+                </select>
+                <select id="filterStatus" class="chip-select">
+                    <option value="">Mọi trạng thái</option>
+                    <option value="Hoạt động">Hoạt động</option>
+                    <option value="Khóa">Khóa</option>
+                </select>
+                <div class="sort-system">
+                    <span class="sort-label">Sắp xếp:</span>
+                    <select id="sortSelect" class="chip-select">
+                        <option value="highest_spend">Chi tiêu cao nhất</option>
+                        <option value="last_activity_desc">Tương tác gần nhất</option>
+                        <option value="newest">Mới nhất</option>
+                    </select>
+                </div>
+            </div>
+            <button id="btnClearFilter" class="btn-ghost" title="Xóa bộ lọc">
+                <i data-lucide="rotate-ccw" class="icon-sm"></i>
+            </button>
+            <button id="btnOpenAdd" class="btn-primary">
+                <i data-lucide="plus" class="icon-sm"></i> Thêm khách hàng
+            </button>
+        </div>
+    </header>
+
+    <main class="crm-main">
+        <div id="customerGrid" class="customer-grid"></div>
+        <div id="pagination" class="pagination-advanced hidden"></div>
+        
+        <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">📭</div>
+            <h3>Chưa có khách hàng phù hợp</h3>
+            <p>Thử thay đổi bộ lọc, từ khóa tìm kiếm hoặc tạo mới.</p>
+            <div class="empty-actions">
+                <button class="btn-secondary" id="btnResetEmpty">Xóa bộ lọc</button>
+                <button class="btn-primary" onclick="document.getElementById('btnOpenAdd').click()">+ Tạo khách hàng</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <aside class="profile-drawer" id="profileDrawer">
+        <div class="drawer-header">
+            <button class="close-btn" id="closeDrawer">&times;</button>
+            <div class="profile-summary">
+                <img src="" id="drawerAvatar" class="avatar-lg" alt="Avatar" />
+                <div class="info">
+                    <h2 id="drawerName">---</h2>
+                    <div class="badges">
+                        <span id="drawerTier" class="badge">---</span>
+                        <span id="drawerStatus" class="badge">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-tabs">
+            <button class="tab-btn active" data-tab="overview">Tổng quan</button>
+            <button class="tab-btn" data-tab="orders">Đơn hàng</button>
+            <button class="tab-btn" data-tab="promotions">Khuyến mãi</button>
+            <button class="tab-btn" data-tab="activity">Hoạt động</button>
+        </div>
+
+        <div class="drawer-content">
+            <div class="tab-pane active" id="tab-overview">
+                <div class="metrics-grid">
+                    <div class="metric-box"><small>Tổng chi tiêu</small><strong id="dt-spend" class="text-primary hero-number">0đ</strong></div>
+                    <div class="metric-box"><small>Điểm tích lũy</small><strong id="dt-points" class="hero-number">0</strong></div>
+                </div>
+                <div class="drawer-module-card">
+                    <h4 class="section-title">Thông tin liên hệ</h4>
+                    <div class="info-group"><label>Email</label><p id="dt-email">---</p></div>
+                    <div class="info-group"><label>SĐT</label><p id="dt-phone">---</p></div>
+                    <div class="info-group"><label>Địa chỉ</label><p id="dt-address">---</p></div>
+                </div>
+                <div class="drawer-module-card">
+                    <h4 class="section-title">Thông tin cá nhân</h4>
+                    <div class="info-group"><label>Ngày sinh</label><p id="dt-dob">---</p></div>
+                    <div class="info-group"><label>Quốc tịch</label><p id="dt-nationality">---</p></div>
+                    <div class="info-group"><label>CCCD / PP</label><p id="dt-identity">---</p></div>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-orders"><div id="drawerOrderList"></div></div>
+            <div class="tab-pane" id="tab-promotions"><div id="drawerPromotionList"></div></div>
+            <div class="tab-pane" id="tab-activity"><div id="drawerActivityList"></div></div>
+        </div>
+
+        <div class="drawer-footer">
+            <button class="btn-primary" id="btnOpenEdit">Sửa hồ sơ</button>
+        </div>
+    </aside>
+
+    <div class="modal-overlay hidden" id="editModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Cập nhật hồ sơ khách hàng</h3>
+                <button class="close-modal-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="edit-id" value="0" /> <h4 class="form-section-title">Thông tin cơ bản</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Họ và Tên lót</label><input type="text" id="edit-ho" class="form-control" required /></div>
+                        <div class="form-group"><label>Tên</label><input type="text" id="edit-ten" class="form-control" required /></div>
+                        <div class="form-group">
+                            <label>Giới tính</label>
+                            <select id="edit-gioitinh" class="form-control">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Ngày sinh</label><input type="date" id="edit-ngaysinh" class="form-control" /></div>
+                        <div class="form-group" style="grid-column: 1 / -1;"><label>Quốc tịch</label><input type="text" id="edit-quoctich" class="form-control" /></div>
+                    </div>
+                    <h4 class="form-section-title">Liên hệ</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="edit-phone" class="form-control" required /></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="edit-email" class="form-control" /></div>
+                        <div class="form-group" style="grid-column: 1 / -1;"><label>Địa chỉ</label><input type="text" id="edit-address" class="form-control" /></div>
+                    </div>
+                    <h4 class="form-section-title">Giấy tờ tùy thân</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Số CCCD</label><input type="text" id="edit-cccd" class="form-control" /></div>
+                        <div class="form-group"><label>Số Hộ chiếu (Passport)</label><input type="text" id="edit-passport" class="form-control" /></div>
+                        <div class="form-group" style="grid-column: 1 / -1;"><label>Ngày hết hạn giấy tờ</label><input type="date" id="edit-ngayhethan" class="form-control" /></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="btnCancelEdit">Hủy</button>
+                <button type="button" class="btn-primary" id="btnSaveEdit">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+</div>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="~/js/Staff/Customer/Customer.js"></script>

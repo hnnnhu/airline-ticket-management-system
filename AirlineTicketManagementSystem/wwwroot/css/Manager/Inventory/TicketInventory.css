@@ -1,0 +1,648 @@
+﻿/* ========================================================
+   ENTERPRISE DESIGN SYSTEM TOKENS - TICKET INVENTORY
+   ======================================================== */
+:root {
+    /* Brand Colors */
+    --brand-50: #eff6ff;
+    --brand-100: #dbeafe;
+    --brand-500: #3b82f6;
+    --brand-600: #2563eb;
+    --brand-700: #1d4ed8;
+    --brand-900: #1e3a8a;
+    /* Semantic Colors */
+    --success-bg: #dcfce7;
+    --success-text: #166534;
+    --success-border: #bbf7d0;
+    --warning-bg: #fef9c3;
+    --warning-text: #854d0e;
+    --warning-border: #fef08a;
+    --danger-bg: #fee2e2;
+    --danger-text: #991b1b;
+    --danger-border: #fecaca;
+    --neutral-bg: #f1f5f9;
+    --neutral-text: #475569;
+    --neutral-border: #e2e8f0;
+    /* Text & Surfaces */
+    --text-dark: #0f172a;
+    --text-main: #334155;
+    --text-muted: #64748b;
+    --text-placeholder: #94a3b8;
+    --surface: #ffffff;
+    --bg-app: #f8fafc;
+    --border-light: #f1f5f9;
+    --border-base: #e2e8f0;
+    /* Metrics */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+    --space-6: 48px;
+    --control-height: 40px;
+    --row-height: 64px;
+}
+
+body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.enterprise-inventory {
+    padding: var(--space-4) var(--space-5);
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* ========================================================
+   1. UTILITIES & LAYOUT
+   ======================================================== */
+.d-flex {
+    display: flex;
+}
+
+.justify-content-between {
+    justify-content: space-between;
+}
+
+.align-items-center {
+    align-items: center;
+}
+
+.gap-2 {
+    gap: 8px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.mt-1 {
+    margin-top: 4px;
+}
+
+.mt-2 {
+    margin-top: 8px;
+}
+
+.mt-3 {
+    margin-top: 16px;
+}
+
+.mt-4 {
+    margin-top: 24px;
+}
+
+.mb-0 {
+    margin-bottom: 0;
+}
+
+.mb-2 {
+    margin-bottom: 8px;
+}
+
+.p-2 {
+    padding: 8px;
+}
+
+.p-4 {
+    padding: 24px;
+}
+
+.text-lg {
+    font-size: 1.15rem;
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+.font-weight-bold {
+    font-weight: 600;
+}
+
+.text-primary {
+    color: var(--brand-600);
+}
+
+.text-success {
+    color: var(--success-text);
+}
+
+.text-warning {
+    color: var(--warning-text);
+}
+
+.text-danger {
+    color: var(--danger-text);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-dark {
+    color: var(--text-dark);
+}
+
+/* ========================================================
+   2. HEADER & KPI CARDS
+   ======================================================== */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-4);
+}
+
+.header-title h2 {
+    margin: 0 0 var(--space-1) 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.insight-layer {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.kpi-card {
+    background: var(--surface);
+    padding: var(--space-4);
+    border-radius: 12px;
+    border: 1px solid var(--border-base);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s;
+}
+
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .kpi-card.primary {
+        background: var(--brand-900);
+        border-color: var(--brand-900);
+        color: white;
+    }
+
+.kpi-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-2);
+    color: var(--text-muted);
+}
+
+.kpi-card.primary .kpi-title {
+    color: var(--brand-100);
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* ========================================================
+   3. FORMS, BUTTONS & FILTERS
+   ======================================================== */
+.btn {
+    height: var(--control-height);
+    padding: 0 var(--space-3);
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    outline: none;
+}
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+.btn-primary {
+    background: var(--brand-600);
+    color: white;
+}
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--brand-700);
+    }
+
+.btn-outline {
+    background: var(--surface);
+    border-color: var(--border-base);
+    color: var(--text-dark);
+}
+
+    .btn-outline:hover:not(:disabled) {
+        background: var(--neutral-bg);
+        border-color: var(--text-muted);
+    }
+
+.btn-text {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0 var(--space-2);
+}
+
+    .btn-text:hover {
+        color: var(--text-dark);
+        background: var(--neutral-bg);
+    }
+
+.form-control {
+    height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border-base);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    background: var(--surface);
+    transition: border-color 0.2s;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.01);
+}
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--brand-500);
+        box-shadow: 0 0 0 3px var(--brand-50);
+    }
+
+.data-workspace {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border-base);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+    overflow: hidden;
+}
+
+.workspace-toolbar {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-base);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.advanced-filter-form {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-group {
+    position: relative;
+    width: 280px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 13px;
+    color: var(--text-placeholder);
+}
+
+.input-search {
+    padding-left: 36px;
+    width: 100%;
+}
+
+.date-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* ========================================================
+   4. DATA TABLE
+   ======================================================== */
+.table-container {
+    overflow-x: auto;
+}
+
+.enterprise-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+    .enterprise-table th {
+        padding: 0 var(--space-4);
+        height: 48px;
+        background: var(--bg-app);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-base);
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+    }
+
+    .enterprise-table td {
+        padding: var(--space-2) var(--space-4);
+        height: var(--row-height);
+        border-bottom: 1px solid var(--border-light);
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+.data-row:hover {
+    background-color: var(--bg-app);
+}
+
+.entity-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.entity-primary {
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.entity-secondary {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.hover-link:hover {
+    color: var(--brand-600);
+    text-decoration: underline;
+}
+
+.badge-soft {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+}
+
+.badge-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.badge-warning {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.badge-error {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+}
+
+.badge-neutral {
+    background: var(--neutral-bg);
+    color: var(--neutral-text);
+}
+
+.btn-action {
+    background: transparent;
+    border: 1px solid var(--border-base);
+    color: var(--text-main);
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .btn-action:hover {
+        background: var(--brand-50);
+        border-color: var(--brand-100);
+        color: var(--brand-700);
+    }
+
+/* ========================================================
+   5. TICKET DETAIL MODAL OVERLAY
+   ======================================================== */
+.enterprise-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+    .enterprise-modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+.enterprise-modal-content {
+    background: var(--surface);
+    border-radius: 12px;
+    width: 950px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    transform: translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.enterprise-modal-overlay.show .enterprise-modal-content {
+    transform: translateY(0);
+}
+
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-base);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.btn-close-custom {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 4px;
+    line-height: 1;
+    outline: none;
+}
+
+    .btn-close-custom:hover {
+        color: var(--danger-text);
+    }
+
+.modal-body {
+    padding: 24px;
+    flex: 1;
+}
+
+.ticket-detail-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1.2fr;
+    gap: 24px;
+}
+
+.info-card {
+    border: 1px solid var(--border-base);
+    border-radius: 8px;
+    padding: 20px;
+    background: white;
+}
+
+.bg-light-blue {
+    background-color: var(--brand-50);
+    border-color: var(--brand-100);
+}
+
+.card-title-sm {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    font-size: 1.05rem;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Flight Route Visualizer */
+.flight-route-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-app);
+    padding: 16px 24px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.route-duration {
+    flex: 1;
+    padding: 0 20px;
+    position: relative;
+}
+
+.line-plane {
+    text-align: center;
+    border-bottom: 2px dashed var(--brand-100);
+    line-height: 0.1em;
+    margin: 15px 0;
+    position: relative;
+}
+
+    .line-plane i {
+        background: var(--bg-app);
+        padding: 0 10px;
+        color: var(--brand-500);
+    }
+
+/* ========================================================
+   6. BỔ SUNG: MODAL LAYOUT & TIMELINE (AUDIT LOG)
+   ======================================================== */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.timeline-container {
+    position: relative;
+    padding-left: 16px;
+    border-left: 2px solid var(--border-base);
+    margin-left: 8px;
+    margin-bottom: 8px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 16px;
+    padding-left: 16px;
+}
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--brand-500);
+}
+
+.timeline-content {
+    background: var(--bg-app);
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.empty-state {
+    padding: 40px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}

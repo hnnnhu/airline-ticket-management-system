@@ -1,0 +1,58 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Inventory
+@model StockTransactionViewModel.ImportReceiptDetailViewModel
+
+<div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+        <div>
+            <label class="text-muted" style="font-size: 0.8rem;">Mã Hệ Thống</label>
+            <div class="font-bold">IN-@Model.MaPhieuNhap.ToString("D6")</div>
+        </div>
+        <div>
+            <label class="text-muted" style="font-size: 0.8rem;">Trạng Thái</label>
+            <div><span class="badge badge-success">@Model.TrangThai</span></div>
+        </div>
+        <div>
+            <label class="text-muted" style="font-size: 0.8rem;">Ngày Lập Phiếu</label>
+            <div>@Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div>
+            <label class="text-muted" style="font-size: 0.8rem;">Người Xử Lý</label>
+            <div>@Model.NhanVienNhan</div>
+        </div>
+    </div>
+
+    <h4 style="border-bottom: 1px solid var(--border); padding-bottom: 10px;">Chi Tiết Hàng Hóa</h4>
+    <div class="erp-table-wrapper" style="box-shadow: none;">
+        <table class="erp-table" style="font-size: 0.8rem;">
+            <thead>
+                <tr>
+                    <th>Sản Phẩm (CB)</th>
+                    <th>Hạng</th>
+                    <th class="text-right">SL</th>
+                    <th class="text-right">Đơn Giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@item.FlightCode</strong><br />@item.AirlineName</td>
+                        <td>@item.ServiceClass</td>
+                        <td class="text-right">@item.Quantity</td>
+                        <td class="text-right">@item.UnitPrice.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div style="text-align: right; margin-top: 20px; font-size: 1.2rem; border-top: 2px dashed var(--border); padding-top: 15px;">
+        Tổng Cộng: <strong style="color: var(--primary);">@Model.TongTien.ToString("N0") VNĐ</strong>
+    </div>
+
+    <div style="text-align: right; margin-top: 25px;">
+        <a href="@Url.Action("ExportImportReceiptPdf", new { id = Model.MaPhieuNhap })" target="_blank" class="btn btn-primary" style="text-decoration: none;">
+            🖨️ In / Xuất PDF Phiếu Nhập
+        </a>
+    </div>
+</div>

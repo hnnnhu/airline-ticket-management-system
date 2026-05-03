@@ -1,0 +1,340 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.EmployeeFormVM
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    bool isEdit = Model.MaNV > 0;
+    ViewData["Title"] = isEdit ? "Cập nhật nhân viên" : "Thêm mới nhân viên";
+    
+    // Khởi tạo avatar mặc định
+    var defaultAvatar = isEdit
+        ? $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(Model.Ho + " " + Model.Ten)}&background=2563EB&color=fff&size=128&bold=true"
+        : "https://ui-avatars.com/api/?name=New+User&background=E5E7EB&color=6B7280&size=128";
+}
+
+<link rel="stylesheet" href="~/css/Manager/HR/Employees.css">
+
+    <div class="layout-container form-page-container">
+        <div class="page-header mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="breadcrumb mb-2">
+                        <a href="@Url.Action("Index")" class="text-sub text-decoration-none hover-primary transition-all"><i class="fas fa-users me-1"></i> Quản lý nhân sự</a>
+                        <i class="fas fa-chevron-right mx-2 text-gray-400" style="font-size: 10px;"></i>
+                        <span class="text-primary fw-medium">@(isEdit ? $"Hồ sơ #{Model.MaNV}" : "Tạo mới hồ sơ")</span>
+                    </div>
+                    <h1 class="page-title m-0 text-main fw-bold">@(isEdit ? "Cập Nhật Hồ Sơ Nhân Sự" : "Thêm Nhân Sự Mới")</h1>
+                    <p class="text-sub mt-1 fs-14">Điền đầy đủ thông tin bắt buộc (<span class="text-danger">*</span>). Dữ liệu sẽ được tự động lưu vào hệ thống.</p>
+                </div>
+                <a href="@Url.Action("Index")" class="btn btn-secondary-outline"><i class="fas fa-arrow-left me-2"></i> Quay lại</a>
+            </div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert-danger-custom shadow-sm mb-4">
+                <div class="alert-icon"><i class="fas fa-exclamation-circle mt-1"></i></div>
+                <div>
+                    <strong class="d-block mb-1 fs-14 text-danger-dark">Hệ thống từ chối lưu dữ liệu:</strong>
+                    <div asp-validation-summary="ModelOnly" class="m-0 fs-13 text-danger-dark"></div>
+                </div>
+            </div>
+        }
+
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="employeeForm" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="MaNV" />
+            }
+
+            <div class="form-card profile-header-card mb-4 position-relative overflow-hidden">
+                <div class="card-bg-accent"></div>
+                <div class="d-flex align-items-center gap-4 position-relative z-1">
+                    <div class="avatar-upload-wrapper">
+                        <img src="@defaultAvatar" alt="Avatar" class="profile-avatar shadow-sm" id="avatarPreview">
+                        <label for="AvatarFile" class="avatar-upload-btn shadow-sm" title="Tải ảnh lên">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="AvatarFile" name="Avatar" class="d-none" accept="image/png, image/jpeg">
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1 text-main fs-4">@(isEdit ? $"{Model.Ho} {Model.Ten}" : "Hồ sơ nhân viên mới")</h2>
+                        <div class="d-flex align-items-center gap-3 text-sub fs-14 mt-2">
+                            <span class="badge-modern"><i class="fas fa-fingerprint text-gray-400 me-1"></i> ID: @(isEdit ? $"NV-{Model.MaNV:D4}" : "Sẽ được cấp tự động")</span>
+                            <span class="d-flex align-items-center gap-1"><i class="fas fa-circle text-success" style="font-size: 8px;"></i> @(isEdit ? "Đang cập nhật" : "Đang soạn thảo")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card mb-4">
+                <div class="section-header">
+                    <div class="icon-box bg-primary-soft text-primary"><i class="fas fa-id-card"></i></div>
+                    <div>
+                        <h4 class="section-title m-0 text-main">Thông tin cá nhân</h4>
+                        <p class="section-desc text-sub fs-13 m-0 mt-1">Thông tin cơ bản dùng để định danh trên hệ thống.</p>
+                    </div>
+                </div>
+            
+                <div class="form-grid mt-4">
+                    <div class="input-group-modern">
+                        <label>Họ (Last Name) <span class="text-danger">*</span></label>
+                        <input asp-for="Ho" class="form-control" placeholder="VD: Nguyễn" />
+                        <span asp-validation-for="Ho" class="error-text"></span>
+                    </div>
+                
+                    <div class="input-group-modern">
+                        <label>Tên (First Name) <span class="text-danger">*</span></label>
+                        <input asp-for="Ten" class="form-control" placeholder="VD: Ngọc Như" />
+                        <span asp-validation-for="Ten" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>CCCD / CMND <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-address-card icon"></i>
+                            <input asp-for="CCCD" class="form-control" placeholder="Nhập 12 số CCCD..." maxlength="12" />
+                        </div>
+                        <div class="form-hint">Nhập đúng 12 chữ số, không chứa khoảng trắng</div>
+                        <span asp-validation-for="CCCD" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Ngày sinh <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-calendar-day icon"></i>
+                            <input type="date" asp-for="NgaySinh" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <span asp-validation-for="NgaySinh" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Giới tính <span class="text-danger">*</span></label>
+                        <div class="input-with-icon select-wrapper">
+                            <i class="fas fa-venus-mars icon"></i>
+                            <select asp-for="GioiTinh" class="form-select">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="GioiTinh" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Số điện thoại di động <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone-alt icon"></i>
+                            <input asp-for="SDT" class="form-control" placeholder="VD: 0912345678" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                        </div>
+                        <span asp-validation-for="SDT" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern" style="grid-column: span 2;">
+                        <label>Địa chỉ liên hệ <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-map-marker-alt icon"></i>
+                            <input asp-for="DiaChi" class="form-control" placeholder="Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố..." />
+                        </div>
+                        <span asp-validation-for="DiaChi" class="error-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card mb-4">
+                <div class="section-header">
+                    <div class="icon-box bg-warning-soft text-warning"><i class="fas fa-briefcase"></i></div>
+                    <div>
+                        <h4 class="section-title m-0 text-main">Công việc & Liên hệ</h4>
+                        <p class="section-desc text-sub fs-13 m-0 mt-1">Thiết lập vai trò, lương và thông tin liên lạc nội bộ.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid mt-4">
+                    <div class="input-group-modern" style="grid-column: span 2;">
+                        <label>Email liên hệ <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope icon"></i>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="email@@company.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Ngày vào làm <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-calendar-check icon"></i>
+                            <input type="date" asp-for="NgayVaoLam" class="form-control" />
+                        </div>
+                        <span asp-validation-for="NgayVaoLam" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Trạng thái công việc <span class="text-danger">*</span></label>
+                        <div class="input-with-icon select-wrapper">
+                            <i class="fas fa-toggle-on icon text-success"></i>
+                            <select asp-for="TrangThai" class="form-select" asp-items="Html.GetEnumSelectList<AirlineTicketManagementSystem.Enums.TrangThaiNhanVien>()">
+                                <option value="">-- Chọn trạng thái --</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="TrangThai" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Chức vụ / Vai trò <span class="text-danger">*</span></label>
+                        <div class="input-with-icon select-wrapper">
+                            <i class="fas fa-user-shield icon text-primary"></i>
+                            <select asp-for="MaVaiTro" class="form-select" asp-items="ViewBag.VaiTros">
+                                <option value="">-- Chọn chức vụ hệ thống --</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="MaVaiTro" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Quản lý trực tiếp</label>
+                        <div class="input-with-icon select-wrapper">
+                            <i class="fas fa-sitemap icon"></i>
+                            <select asp-for="MaNguoiQuanLy" class="form-select" asp-items="ViewBag.Managers">
+                                <option value="">Không có quản lý --</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="MaNguoiQuanLy" class="error-text"></span>
+                    </div>
+
+                    <div class="input-group-modern">
+                        <label>Mức lương cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-money-bill-wave icon text-success"></i>
+                            <input asp-for="LuongCoBan" type="number" class="form-control" min="1000000" placeholder="VD: 15000000" />
+                        </div>
+                        <div class="form-hint">Nhập số tiền theo VNĐ (Tối thiểu 1,000,000)</div>
+                        <span asp-validation-for="LuongCoBan" class="error-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!isEdit)
+            {
+                <div class="form-card account-toggle-box mb-4" id="accountBox">
+                    <label class="d-flex align-items-center cursor-pointer m-0">
+                        <input type="checkbox" asp-for="TaoTaiKhoan" id="chkTaoTaiKhoan" class="form-checkbox me-3" style="width: 24px; height: 24px;" onchange="toggleAccountUI()">
+                            <div>
+                                <span class="fw-bold text-gray-900 fs-5 d-block">Cấp tài khoản hệ thống</span>
+                                <span class="text-muted fs-13">Tự động tạo tài khoản đăng nhập cho nhân sự này</span>
+                            </div>
+                        </label>
+        
+                        <div class="form-grid account-field d-none mt-4 pt-4 border-top border-gray-200">
+                            <div class="input-group-modern">
+                                <label>Tên đăng nhập (Username) <span class="text-danger">*</span></label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-at icon"></i>
+                                    <input asp-for="Username" id="inpUsername" class="form-control" placeholder="Ví dụ: nguyenvan.a" />
+                                </div>
+                                <span asp-validation-for="Username" class="error-text"></span>
+                            </div>
+                            <div class="input-group-modern">
+                                <label>Mật khẩu tạm <span class="text-danger">*</span></label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-key icon"></i>
+                                    <input asp-for="Password" type="password" id="inpPassword" class="form-control" placeholder="Mật khẩu ít nhất 6 ký tự" />
+                                </div>
+                                <span asp-validation-for="Password" class="error-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="floating-action-bar">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary-outline px-4 py-2">
+                        <i class="fas fa-times me-2 text-sub"></i> Hủy bỏ
+                    </a>
+                    <button type="submit" id="btnSubmit" class="btn btn-primary-solid px-5 py-2">
+                        <i class="fas fa-spinner fa-spin d-none me-2" id="submitSpinner"></i>
+                        <i class="fas fa-save me-2" id="submitIcon"></i>
+                        <span id="submitText">@(isEdit ? "Cập nhật hồ sơ" : "Lưu nhân viên mới")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        @section Scripts {
+            @{
+                await Html.RenderPartialAsync("_ValidationScriptsPartial");
+            }
+    
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                // JS xử lý UI hộp Tài khoản
+                function toggleAccountUI() {
+                const isChecked = document.getElementById('chkTaoTaiKhoan').checked;
+                const box = document.getElementById('accountBox');
+                const fields = document.querySelectorAll('.account-field');
+            
+                if (isChecked) {
+                box.classList.add('active');
+                fields.forEach(f => f.classList.remove('d-none'));
+                } else {
+                box.classList.remove('active');
+                fields.forEach(f => f.classList.add('d-none'));
+                }
+                }
+
+                document.addEventListener('DOMContentLoaded', function() {
+                // Xem trước Avatar
+                const avatarInput = document.getElementById('AvatarFile');
+                const avatarPreview = document.getElementById('avatarPreview');
+
+                if (avatarInput && avatarPreview) {
+                avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                avatarPreview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+                }
+                });
+                }
+
+                // Hiệu ứng Loading Button (Tránh người dùng bấm 2 lần)
+                const form = document.getElementById('employeeForm');
+                const btnSubmit = document.getElementById('btnSubmit');
+                const submitIcon = document.getElementById('submitIcon');
+                const submitSpinner = document.getElementById('submitSpinner');
+                const submitText = document.getElementById('submitText');
+
+                form.addEventListener('submit', function(e) {
+                if ($(form).valid()) { // Kiểm tra form bằng jQuery Validation
+                btnSubmit.classList.add('opacity-75');
+                submitIcon.classList.add('d-none');
+                submitSpinner.classList.remove('d-none');
+                submitText.innerText = 'Đang xử lý...';
+                }
+                });
+
+                // SweetAlert Popup - Báo lỗi mượt mà nếu Server trả về lỗi
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    var firstError = ViewData.ModelState.Values
+                                .SelectMany(v => v.Errors)
+                                .Select(e => e.ErrorMessage)
+                    .FirstOrDefault();
+
+                    if (!string.IsNullOrEmpty(firstError))
+                    {
+                        <text>
+                            Swal.fire({
+                            title: 'Dữ liệu không hợp lệ!',
+                            text: '@Html.Raw(firstError)',
+                            icon: 'error',
+                            confirmButtonColor: '#EF4444'
+                            });
+                        </text>
+                    }
+                }
+                });
+            </script>
+        }

@@ -1,0 +1,366 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.Step3_PassengerInfoVM
+
+<style>
+    /* 1. Variables & Base Layout */
+    :root {
+        --step3-navy: #0f172a;
+        --step3-blue: #2563eb;
+        --step3-blue-hover: #1d4ed8;
+        --step3-light-blue: #eff6ff;
+        --step3-bg: #f8fafc;
+        --step3-border: #e2e8f0;
+        --step3-text-muted: #64748b;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    .step3-container {
+        animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        max-width: 950px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 2. Header */
+    .step-header {
+        margin-bottom: 35px;
+        position: relative;
+        padding-left: 20px;
+    }
+
+    .step-header::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 5px;
+        background: linear-gradient(to bottom, var(--step3-blue), #60a5fa);
+        border-radius: 4px;
+    }
+
+    .step-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--step3-navy);
+        margin: 0 0 6px 0;
+        letter-spacing: -0.5px;
+    }
+
+    .step-subtitle {
+        color: var(--step3-text-muted);
+        font-size: 15px;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* 3. Modern Form Cards */
+    .form-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        margin-bottom: 28px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .form-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: var(--card-shadow-hover);
+        transform: translateY(-2px);
+    }
+
+    /* Đóng gói Icon cho đẹp mắt */
+    .icon-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: var(--step3-light-blue);
+        color: var(--step3-blue);
+        border-radius: 12px;
+        font-size: 22px;
+    }
+
+    .card-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--step3-navy);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .pax-badge {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        color: var(--step3-blue);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* 4. Form Inputs */
+    .form-group-custom {
+        margin-bottom: 24px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .form-control-v2 {
+        width: 100%;
+        height: 52px;
+        padding: 12px 18px;
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--step3-navy);
+        background-color: #f8fafc;
+        transition: all 0.25s ease;
+    }
+
+    .form-control-v2:hover {
+        background-color: #f1f5f9;
+    }
+
+    .form-control-v2:focus {
+        border-color: var(--step3-blue);
+        background-color: #ffffff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-control-v2::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+    }
+
+    select.form-control-v2 {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        background-size: 18px;
+        padding-right: 40px;
+    }
+
+    .uppercase-input {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* 5. Info Note Box (Sleek Alert) */
+    .info-note {
+        background: linear-gradient(to right, #fffbeb, #fef3c7);
+        border-left: 4px solid #f59e0b;
+        border-radius: 12px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        margin-top: 15px;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.05);
+    }
+
+    .info-note i { color: #d97706; font-size: 24px; margin-top: 2px; }
+    .info-note p { margin: 0; font-size: 14.5px; color: #92400e; line-height: 1.6; }
+
+    /* 6. Action Buttons */
+    .step-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid var(--step3-border);
+    }
+
+    .btn-v2 {
+        border-radius: 16px;
+        padding: 15px 32px;
+        font-weight: 700;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-prev { 
+        background: #ffffff; 
+        border: 2px solid #e2e8f0; 
+        color: var(--step3-text-muted); 
+    }
+    
+    .btn-prev:hover { 
+        background: #f1f5f9; 
+        border-color: #cbd5e1; 
+        color: var(--step3-navy); 
+        transform: translateX(-4px);
+    }
+
+    .btn-next { 
+        background: linear-gradient(135deg, var(--step3-blue) 0%, var(--step3-blue-hover) 100%); 
+        color: white;
+        border: none;
+        box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-next:hover { 
+        transform: translateY(-3px) scale(1.02); 
+        box-shadow: 0 12px 20px -4px rgba(37, 99, 235, 0.5); 
+    }
+
+    /* Hiệu ứng load từng card hành khách (Staggered Animation) */
+    .passenger-item {
+        opacity: 0;
+        animation: fadeIn 0.5s ease forwards;
+    }
+    
+    /* Utility class cho spacing của Row Bootstrap */
+    .row-spacing {
+        margin-left: -12px;
+        margin-right: -12px;
+    }
+    .row-spacing > [class*="col-"] {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+</style>
+
+<div class="step3-container">
+    <div class="step-header">
+        <h3 class="step-title">Thông tin Hành khách</h3>
+        <p class="step-subtitle">Vui lòng nhập chính xác thông tin theo giấy tờ tùy thân (CCCD / Hộ chiếu)</p>
+    </div>
+
+    <div class="form-card">
+        <div class="card-header-flex">
+            <h4 class="card-title">
+                <div class="icon-box"><i class='bx bxs-contact'></i></div>
+                Thông tin Người liên hệ
+            </h4>
+            <span class="text-muted" style="font-size: 13px; font-weight: 600;">* Bắt buộc nhập</span>
+        </div>
+        
+        <div class="row row-spacing">
+            <div class="col-md-4 form-group-custom">
+                <label class="form-label">Họ và Tên</label>
+                <input type="text" id="Contact_Name" class="form-control-v2 req-step-3 uppercase-input" placeholder="VD: NGUYEN VAN A">
+            </div>
+            <div class="col-md-4 form-group-custom">
+                <label class="form-label">Số điện thoại</label>
+                <input type="tel" id="Contact_Phone" class="form-control-v2 req-step-3" placeholder="VD: 0901234567">
+            </div>
+            <div class="col-md-4 form-group-custom">
+                <label class="form-label">Email</label>
+                <input type="email" id="Contact_Email" class="form-control-v2 req-step-3" placeholder="VD: email@domain.com">
+            </div>
+        </div>
+
+        <div class="info-note">
+            <i class='bx bx-info-circle'></i>
+            <div>
+                <p><strong>Lưu ý quan trọng:</strong> Mọi thông tin thay đổi về lịch trình chuyến bay và Vé điện tử sẽ được gửi trực tiếp qua Email & Số điện thoại này.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="passenger-forms-container">
+        </div>
+
+    <div class="step-actions">
+        <button type="button" class="btn-v2 btn-prev" onclick="prevStep(3)">
+            <i class='bx bx-chevron-left'></i> Quay lại
+        </button>
+        
+        <button type="button" class="btn-v2 btn-next" onclick="submitPassengers()">
+            Tiếp tục Thanh toán <i class='bx bx-chevron-right'></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Copy đoạn mã này đè lên hàm generatePassengerForms() trong file TicketOrder.js của bạn
+    function generatePassengerForms() {
+        const container = document.getElementById('passenger-forms-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        for (let i = 1; i <= orderState.SoLuongHanhKhach; i++) {
+            // Tính toán độ trễ (delay) để tạo hiệu ứng lần lượt hiện ra cho từng thẻ
+            const animationDelay = (i * 0.15) + 's';
+
+            container.insertAdjacentHTML('beforeend', `
+            <div class="form-card passenger-item" data-id="${i}" style="animation-delay: ${animationDelay};">
+                <div class="card-header-flex">
+                    <h4 class="card-title">
+                        <div class="icon-box"><i class='bx bxs-user'></i></div> 
+                        Hành khách #${i}
+                    </h4>
+                    <span class="pax-badge">Người lớn</span>
+                </div>
+                
+                <div class="row row-spacing">
+                    <div class="col-md-2 form-group-custom">
+                        <label class="form-label">Danh xưng</label>
+                        <select class="form-control-v2 p-danhxung">
+                            <option value="Ông">Ông</option>
+                            <option value="Bà">Bà</option>
+                            <option value="Anh">Anh</option>
+                            <option value="Chị">Chị</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5 form-group-custom">
+                        <label class="form-label">Họ (VD: NGUYEN)</label>
+                        <input type="text" class="form-control-v2 p-ho req-step-3 uppercase-input" placeholder="Nhập Họ">
+                    </div>
+                    <div class="col-md-5 form-group-custom">
+                        <label class="form-label">Tên đệm & Tên (VD: VAN A)</label>
+                        <input type="text" class="form-control-v2 p-ten req-step-3 uppercase-input" placeholder="Nhập Tên đệm & Tên">
+                    </div>
+                </div>
+
+                <div class="row row-spacing">
+                    <div class="col-md-6 form-group-custom">
+                        <label class="form-label">Ngày sinh</label>
+                        <input type="date" class="form-control-v2 p-ngaysinh req-step-3">
+                    </div>
+                    <div class="col-md-6 form-group-custom">
+                        <label class="form-label">Số CCCD / Hộ chiếu (Tùy chọn)</label>
+                        <input type="text" class="form-control-v2 p-cccd uppercase-input" placeholder="Nhập số giấy tờ tùy thân">
+                    </div>
+                </div>
+            </div>`);
+        }
+    }
+</script>

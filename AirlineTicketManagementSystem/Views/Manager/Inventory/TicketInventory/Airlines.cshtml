@@ -1,0 +1,113 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Inventory.TicketInventoryViewModel
+@{
+    ViewData["Title"] = "Quản lý Hãng Hàng Không";
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Manager/Inventory/AirlineManagement.css">
+    @Html.AntiForgeryToken()
+
+    <div class="enterprise-inventory">
+        <div class="page-header">
+            <div class="header-title">
+                <h2>Quản lý Hãng Hàng Không (Airlines)</h2>
+                <span class="subtitle">Quản lý kết nối API, chính sách thương mại và điều kiện vé</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="AirlineApp.syncAllGds()"><i class="fas fa-sync"></i> Đồng bộ GDS</button>
+                <button class="btn btn-primary" onclick="AirlineApp.openAddModal()"><i class="fas fa-plus"></i> Thêm hãng mới</button>
+            </div>
+        </div>
+
+        <div class="data-workspace">
+            <div class="workspace-toolbar">
+                <form id="filterForm" method="get" action="/manager/ticket-inventory/airlines" class="advanced-filter-form">
+                    <div class="search-group">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="SearchQuery" class="form-control input-search" value="@Model.AirlineFilter.SearchQuery" placeholder="Tìm theo Tên hãng, IATA code..." />
+                    </div>
+                    <select name="Status" class="form-control">
+                        <option value="">Trạng thái hoạt động</option>
+                        <option value="Hoạt động" selected="@(Model.AirlineFilter.Status == "Hoạt động")">Hoạt động</option>
+                        <option value="Tạm dừng" selected="@(Model.AirlineFilter.Status == "Tạm dừng")">Tạm dừng</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline">Lọc</button>
+                    <button type="button" class="btn btn-text" onclick="window.location.href='/manager/ticket-inventory/airlines'">Xóa lọc</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th>Hãng Hàng Không</th>
+                            <th>IATA</th>
+                            <th>Trạng thái</th>
+                            <th>API Connectivity</th>
+                            <th>Commission (Chính sách)</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.PagedAirlines.Items.Any())
+                        {
+                            foreach (var item in Model.PagedAirlines.Items)
+                            {
+                                var fallbackAvatar = $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(item.AirlineName ?? "A")}&background=0A66C2&color=fff";
+                            
+                                <tr class="data-row">
+                                    <td>
+                                        <div class="airline-brand">
+                                            <img src="@(string.IsNullOrEmpty(item.LogoUrl) ? fallbackAvatar : item.LogoUrl)" alt="Logo" class="airline-logo" onerror="this.onerror=null; this.src='@fallbackAvatar';" />
+                                            <div class="airline-meta">
+                                                <span class="font-medium text-dark">@item.AirlineName</span>
+                                                <span class="text-xs text-muted d-block">Quy mô: @item.TotalFlights chuyến/ngày</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge-soft badge-neutral">@item.IataCode</span></td>
+                                    <td>
+                                        @{
+                                            var statusClass = item.Status == "Active" ? "badge-success" : "badge-error";
+                                        }
+                                        <span class="badge-soft @statusClass">@item.Status</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var connClass = item.ConnectivityStatus == "Connected" ? "text-success" : "text-error";
+                                        }
+                                        <div class="connectivity-status @connClass">
+                                            <i class="fas fa-check-circle"></i> @item.ConnectivityStatus
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="commission-display">@item.CommissionDisplay</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn-action" onclick="AirlineApp.openDetailDrawer(@item.AirlineId)" title="Cấu hình chi tiết">
+                                            <i class="fas fa-sliders-h"></i> Cấu hình
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="6"><div class="empty-state">Không có dữ liệu.</div></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="ajaxDrawerContainer"></div>
+
+  
+    @section Scripts {
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+        <script src="~/js/Manager/Inventory/AirlineManagement.js"></script>
+    }

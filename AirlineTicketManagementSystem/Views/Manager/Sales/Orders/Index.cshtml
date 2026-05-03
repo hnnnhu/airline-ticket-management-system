@@ -1,0 +1,176 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Sales
+@model PagedResult<OrderCardViewModel>
+
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    var searchRequest = ViewBag.SearchRequest as OrderSearchRequest ?? new OrderSearchRequest();
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="~/css/Manager/Sales/Orders.css" asp-append-version="true" />
+
+<div class="saas-dashboard">
+    <div class="saas-header">
+        <div class="header-content">
+            <h1 class="page-title">Danh sách đơn hàng</h1>
+            <p class="page-subtitle">Quản lý, theo dõi và xử lý các đơn đặt vé chuyến bay</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-secondary" onclick="exportExcel()">
+                <i class="fa-solid fa-file-export"></i> Xuất Excel
+            </button>
+            <a href="/Staff/TicketOrder/Create" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Tạo đơn đặt vé
+            </a>
+        </div>
+    </div>
+
+    <div class="saas-toolbar-card">
+        <form method="GET" action="/Staff/OrderManagement/Index" class="toolbar-form" id="searchForm">
+            <input type="hidden" name="PageIndex" id="pageIndexInput" value="@Model.PageIndex" />
+
+            <div class="form-group search-group">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" name="Keyword" value="@searchRequest?.Keyword" id="searchInput" class="form-control pl-10" placeholder="Tìm mã đơn (ORD...), SĐT, Email..." />
+            </div>
+            
+            <div class="form-group filter-group">
+                <select name="Status" id="statusFilter" class="form-select" onchange="resetPageAndSubmit()">
+                    <option value="">Tất cả trạng thái</option>
+                    @if (ViewBag.Statuses != null)
+                    {
+                        foreach (var status in ViewBag.Statuses as List<string>)
+                        {
+                            <option value="@status" selected="@(searchRequest?.Status == status ? "selected" : null)">@status</option>
+                        }
+                    }
+                </select>
+                
+                <select name="AirlineCode" id="airlineFilter" class="form-select" onchange="resetPageAndSubmit()">
+                    <option value="">Tất cả hãng bay</option>
+                    @if (ViewBag.Airlines != null)
+                    {
+                        foreach (var airline in ViewBag.Airlines as List<string>)
+                        {
+                            <option value="@airline" selected="@(searchRequest?.AirlineCode == airline ? "selected" : null)">@airline</option>
+                        }
+                    }
+                </select>
+
+                <select name="SortBy" id="sortSelect" class="form-select" onchange="resetPageAndSubmit()">
+                    <option value="Newest" selected="@(searchRequest?.SortBy == "Newest" ? "selected" : null)">Mới nhất</option>
+                    <option value="PriceDesc" selected="@(searchRequest?.SortBy == "PriceDesc" ? "selected" : null)">Giá cao → thấp</option>
+                    <option value="PriceAsc" selected="@(searchRequest?.SortBy == "PriceAsc" ? "selected" : null)">Giá thấp → cao</option>
+                </select>
+            </div>
+            <button type="submit" style="display:none;"></button>
+        </form>
+    </div>
+
+    <div class="saas-table-card">
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <h3>Không có dữ liệu</h3>
+                <p>Không tìm thấy đơn hàng nào phù hợp với điều kiện tìm kiếm.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th width="12%">Mã đơn</th>
+                            <th width="20%">Khách hàng</th>
+                            <th width="20%">Chuyến bay</th>
+                            <th width="15%">Khởi hành</th>
+                            <th width="13%">Tổng tiền</th>
+                            <th width="12%">Trạng thái</th>
+                            <th width="8%" class="text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr class="table-row" onclick="openDrawer(@item.OrderId)">
+                                <td>
+                                    <span class="font-medium text-primary">@item.OrderCode</span>
+                                </td>
+                                <td>
+                                    <div class="user-block">
+                                        <div class="user-name">@item.CustomerName</div>
+                                        <div class="user-email">@item.CustomerEmail</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flight-block">
+                                        <div class="route">
+                                            @item.DepartureIATA
+                                            <i class="fa-solid fa-arrow-right route-icon"></i>
+                                            @item.ArrivalIATA
+                                        </div>
+                                        <div class="airline">@item.AirlineName</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-block">
+                                        <i class="fa-regular fa-calendar text-muted"></i>
+                                        <span>@item.FlightDateFormatted</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="font-bold">@item.TotalAmountFormatted</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge badge-@item.StatusColorCode">@item.Status</span>
+                                </td>
+                                <td class="text-right" onclick="event.stopPropagation();">
+                                    <div class="action-buttons">
+                                        <button class="btn-icon text-blue" title="Xem chi tiết" onclick="openDrawer(@item.OrderId)">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                        <button class="btn-icon text-amber" title="Chỉnh sửa" onclick="location.href='/Staff/OrderManagement/Edit/@item.OrderId'">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                        @if (item.CanCancel)
+                                        {
+                                            <button class="btn-icon text-red" title="Hủy đơn" onclick="cancelOrder(@item.OrderId)">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="saas-pagination">
+            <span class="page-info">Đang xem trang <strong>@Model.PageIndex</strong> trên tổng số <strong>@Model.TotalPages</strong> trang</span>
+            <div class="pagination-controls">
+                <button type="button" class="btn btn-outline" onclick="changePage(@(Model.PageIndex - 1))" @(Model.PageIndex <= 1 ? "disabled" : "")>
+                    <i class="fa-solid fa-chevron-left"></i> Trước
+                </button>
+                <button type="button" class="btn btn-outline" onclick="changePage(@(Model.PageIndex + 1))" @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")>
+                    Sau <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="saas-drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="saas-drawer" id="drawerPanel">
+        <div id="drawerContent"></div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/Manager/Sales/Orders.js" asp-append-version="true"></script>

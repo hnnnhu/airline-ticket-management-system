@@ -1,0 +1,198 @@
+﻿@model AirlineTicketManagementSystem.Models.DonNghiPhep
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Tạo đơn nghỉ phép mới";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* CSS Kế thừa biến màu từ file Leave.css của bạn */
+    .create-page-container {
+        padding: 24px;
+        max-width: 800px; /* Form không nên quá rộng */
+        margin: 0 auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--gray-900);
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--gray-200);
+        box-shadow: var(--shadow-sm);
+        padding: 32px;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 8px;
+    }
+
+        .form-label .required {
+            color: var(--danger);
+            margin-left: 4px;
+        }
+
+    .form-control-lg {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        color: var(--gray-900);
+        transition: border-color 0.2s;
+    }
+
+        .form-control-lg:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+    textarea.form-control-lg {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 20px;
+    }
+
+    .form-col {
+        flex: 1;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .helper-text {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin-top: 6px;
+        display: block;
+    }
+</style>
+
+<div class="create-page-container">
+    <div class="header-wrapper" style="margin-bottom: 24px;">
+        <div>
+            <a href="/hr/leave" style="color: var(--gray-500); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 12px; transition: color 0.2s;">
+                <i class="fas fa-arrow-left"></i> Quay lại danh sách
+            </a>
+            <h1 class="page-title" style="font-size: 24px; font-weight: 700;">Tạo đơn nghỉ phép</h1>
+            <p class="page-subtitle" style="font-size: 14px; color: var(--gray-500);">Điền thông tin chi tiết để gửi yêu cầu nghỉ phép cho cấp trên phê duyệt.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form asp-action="Create" method="post" id="createLeaveForm">
+            
+            <div class="form-group">
+                <label class="form-label">Loại nghỉ phép <span class="required">*</span></label>
+                <select name="LoaiNghi" class="form-control-lg" required>
+                    <option value="" disabled selected>-- Chọn loại nghỉ --</option>
+                    <option value="NghiPhepNam">Nghỉ phép năm (Trừ vào quỹ phép)</option>
+                    <option value="NghiKhongLuong">Nghỉ không lương</option>
+                    <option value="NghiOm">Nghỉ ốm (Cần nộp giấy khám bệnh sau)</option>
+                    <option value="ThaiSan">Nghỉ thai sản</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Từ ngày <span class="required">*</span></label>
+                        <input type="date" id="NgayBatDau" name="NgayBatDau" class="form-control-lg" required min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label class="form-label">Đến ngày <span class="required">*</span></label>
+                        <input type="date" id="NgayKetThuc" name="NgayKetThuc" class="form-control-lg" required min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tổng số ngày nghỉ <span class="required">*</span></label>
+                <input type="number" id="SoNgayNghi" name="SoNgayNghi" class="form-control-lg" step="0.5" min="0.5" required placeholder="Ví dụ: 1.5">
+                <span class="helper-text"><i class="fas fa-magic"></i> Hệ thống tự động tính toán. Bạn có thể sửa thủ công nếu nghỉ nửa ngày.</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Lý do chi tiết <span class="required">*</span></label>
+                <textarea name="LyDo" class="form-control-lg" required placeholder="Nhập lý do chi tiết để cấp trên dễ dàng xem xét phê duyệt..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="/hr/leave" class="btn-secondary" style="padding: 10px 20px;">Hủy bỏ</a>
+                <button type="submit" class="btn-primary-custom" style="padding: 10px 24px;">
+                    <i class="fas fa-paper-plane"></i> Gửi yêu cầu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const startDateInput = document.getElementById('NgayBatDau');
+            const endDateInput = document.getElementById('NgayKetThuc');
+            const totalDaysInput = document.getElementById('SoNgayNghi');
+
+            // Hàm tự động tính số ngày
+            function calculateDays() {
+                if (startDateInput.value && endDateInput.value) {
+                    const start = new Date(startDateInput.value);
+                    const end = new Date(endDateInput.value);
+
+                    // Validate: Đến ngày phải lớn hơn hoặc bằng Từ ngày
+                    if (end < start) {
+                        endDateInput.value = startDateInput.value;
+                        totalDaysInput.value = 1;
+                        return;
+                    }
+
+                    // Tính chênh lệch ngày (cộng 1 vì nghỉ luôn ngày hôm đó)
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    totalDaysInput.value = diffDays;
+                }
+            }
+
+            // Gắn sự kiện thay đổi ngày
+            startDateInput.addEventListener('change', calculateDays);
+            endDateInput.addEventListener('change', () => {
+                // Đảm bảo không chọn ngày kết thúc trong quá khứ so với ngày bắt đầu
+                if(startDateInput.value && new Date(endDateInput.value) < new Date(startDateInput.value)) {
+                    endDateInput.value = startDateInput.value;
+                }
+                calculateDays();
+            });
+
+            // Set default: Nếu user chọn Từ Ngày, mặc định gán luôn Đến Ngày bằng Từ Ngày
+            startDateInput.addEventListener('change', function() {
+                if(!endDateInput.value || new Date(endDateInput.value) < new Date(this.value)) {
+                    endDateInput.value = this.value;
+                    calculateDays();
+                }
+            });
+        });
+    </script>
+}

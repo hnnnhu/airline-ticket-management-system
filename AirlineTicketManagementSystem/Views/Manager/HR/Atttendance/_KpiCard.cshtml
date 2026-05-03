@@ -1,0 +1,53 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.AttendanceViewModels.KpiCard
+
+@{
+    // Map Icon & Colors dynamically based on Label
+    string iconName = "activity";
+    string colorClass = "hr-neutral";
+
+    if (Model.Label.Contains("nhân sự")) { iconName = "users"; colorClass = "hr-primary"; }
+    else if (Model.Label.Contains("Có mặt")) { iconName = "user-check"; colorClass = "hr-success"; }
+    else if (Model.Label.Contains("Vắng")) { iconName = "user-x"; colorClass = "hr-danger"; }
+    else if (Model.Label.Contains("Checkout")) { iconName = "log-out"; colorClass = "hr-warning"; }
+    else if (Model.Label.Contains("trễ")) { iconName = "clock-8"; colorClass = "hr-warning"; }
+    else if (Model.Label.Contains("sớm")) { iconName = "arrow-down-left"; colorClass = "hr-info"; }
+    else if (Model.Label.Contains("Giờ làm")) { iconName = "briefcase"; colorClass = "hr-primary"; }
+    else if (Model.Label.Contains("OT")) { iconName = "zap"; colorClass = "hr-warning"; }
+}
+
+<div class="hr-kpi-card">
+    <div class="kpi-main">
+        <div class="kpi-data">
+            <span class="kpi-label">@Model.Label</span>
+            <div class="kpi-value-group">
+                <h3 class="kpi-value">@Model.Value</h3>
+                @if (!string.IsNullOrEmpty(Model.SubText))
+                {
+                    <span class="kpi-subtext">@Model.SubText</span>
+                }
+            </div>
+        </div>
+        
+        <div class="kpi-icon-box @colorClass">
+            <i data-lucide="@iconName"></i>
+        </div>
+    </div>
+    
+    @if (!string.IsNullOrEmpty(Model.ComparisonText))
+    {
+        <div class="kpi-footer">
+            @if (Model.Trend == AirlineTicketManagementSystem.ViewModels.HR.AttendanceViewModels.TrendDirection.Up)
+            {
+                <span class="kpi-trend trend-danger"><i data-lucide="trending-up"></i> @Model.ComparisonText</span>
+            }
+            else if (Model.Trend == AirlineTicketManagementSystem.ViewModels.HR.AttendanceViewModels.TrendDirection.Down)
+            {
+                <span class="kpi-trend trend-success"><i data-lucide="trending-down"></i> @Model.ComparisonText</span>
+            }
+            else
+            {
+                <span class="kpi-trend text-muted"><i data-lucide="minus"></i> @Model.ComparisonText</span>
+            }
+        </div>
+    }
+</div>

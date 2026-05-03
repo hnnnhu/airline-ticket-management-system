@@ -1,0 +1,206 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Staff
+@model AttendanceDashboardViewModel
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Chấm công trực tuyến";
+
+    string apiUrl = Model.CurrentState == AttendanceState.NotCheckedIn
+        ? "/Staff/AttendanceDashboard/CheckIn"
+        : "/Staff/AttendanceDashboard/CheckOut";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="~/css/Staff/Attendance/Attendance.css" />
+
+<div class="att-wrapper">
+    <div class="att-app-container">
+        
+        <div class="att-header">
+            <div class="att-header-left">
+                <p class="att-greeting">Xin chào,</p>
+                <p class="att-date">@Model.CurrentDateFormatted</p>
+            </div>
+            <div class="att-header-right">
+                <div class="att-clock" id="realtimeClock">--:--:--</div>
+            </div>
+        </div>
+
+        <div class="att-tabs-container">
+            <div class="att-segment-control">
+                <button class="segment-btn active" id="btnTabToday" onclick="switchTab('today')">Hôm nay</button>
+                <button class="segment-btn" id="btnTabHistory" onclick="switchTab('history')">Lịch sử</button>
+            </div>
+        </div>
+
+        <div id="tabToday" class="tab-content active">
+            <div class="att-action-section">
+                <form id="attendanceForm">
+                    @Html.AntiForgeryToken()
+                    <button type="button"
+                            id="btnAction"
+                            class="att-big-btn @Model.ActionButtonCssClass"
+                            data-url="@apiUrl"
+                            onclick="handleAttendance()"
+                        @(Model.IsActionDisabled ? "disabled" : "")>
+                        <div class="btn-content">
+                            <i class="fa-solid fa-fingerprint btn-icon"></i>
+                            <span class="btn-label">@Model.ActionButtonLabel</span>
+                        </div>
+                    </button>
+                </form>
+                @if (Model.CurrentState == AttendanceState.CheckedOut)
+                {
+                    <p class="att-success-msg"><i class="fa-solid fa-circle-check"></i> Bạn đã hoàn tất ca làm việc hôm nay!</p>
+                }
+            </div>
+
+            <div class="att-card mt-3">
+                <div class="card-header-flex">
+                    <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Thống kê hôm nay</h3>
+                    <span class="att-badge @Model.StatusBadgeCssClass">@Model.TrangThai</span>
+                </div>
+                <div class="att-stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Giờ vào</span>
+                        <span class="stat-value text-primary">@Model.GioVaoFormatted</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Giờ ra</span>
+                        <span class="stat-value text-danger">@Model.GioRaFormatted</span>
+                    </div>
+                    <div class="stat-item highlight">
+                        <span class="stat-label">Tổng giờ</span>
+                        <span class="stat-value">@Model.TotalTimeFormatted</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="att-card mt-3">
+                <h3 class="card-title"><i class="fa-solid fa-bars-staggered"></i> Nhật ký hoạt động</h3>
+                @if (Model.Timelines != null && Model.Timelines.Any())
+                {
+                    <div class="att-timeline">
+                        @foreach (var item in Model.Timelines)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-dot @item.DotColorClass"></div>
+                                <div class="timeline-content">
+                                    <div class="time">@item.TimeFormatted</div>
+                                    <div class="action">@item.ActionName</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">Chưa có hoạt động nào được ghi nhận.</div>
+                }
+            </div>
+            
+            <div class="att-card mt-3">
+                <h3 class="card-title"><i class="fa-solid fa-shield-halved"></i> Thông tin thiết bị & Vị trí</h3>
+                <ul class="device-list">
+                    <li><i class="fa-solid fa-network-wired text-muted"></i><span>IP: <strong>@Model.DiaChiIP</strong></span></li>
+                    <li><i class="fa-solid fa-laptop text-muted"></i><span>Thiết bị: <strong>@Model.ThietBi</strong></span></li>
+                    <li><i class="fa-solid fa-location-dot text-muted"></i><span>Vị trí: <strong id="gpsLocation">Đang định vị...</strong></span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tabHistory" class="tab-content" style="display: none;">
+            
+            <div class="att-card filter-card">
+                <div class="filter-group">
+                    <label>THÁNG</label>
+                    <div class="select-wrapper">
+                        <select id="filterMonth" class="att-select" onchange="fetchHistoryData()">
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                if (i == Model.SelectedMonth)
+                                {
+                                    <option value="@i" selected>Tháng @i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">Tháng @i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>NĂM</label>
+                    <div class="select-wrapper">
+                        <select id="filterYear" class="att-select" onchange="fetchHistoryData()">
+                            @for (int i = DateTime.Now.Year - 2; i <= DateTime.Now.Year; i++)
+                            {
+                                if (i == Model.SelectedYear)
+                                {
+                                    <option value="@i" selected>Năm @i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">Năm @i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="att-card mt-3 p-0">
+                <div class="att-stats-grid history-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">NGÀY ĐI LÀM</span>
+                        <span class="stat-value" id="lblTongNgay">@Model.TongSoNgayDiLam</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">ĐI TRỄ</span>
+                        <span class="stat-value" id="lblTongTre">@Model.TongSoNgayDiTre</span>
+                    </div>
+                    <div class="stat-item highlight">
+                        <span class="stat-label">TỔNG GIỜ</span>
+                        <span class="stat-value" id="lblTongGio">@Model.TongSoGioLamViec h</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-list mt-3" id="historyContainer">
+                @if (Model.LichSuChamCong != null && Model.LichSuChamCong.Any())
+                {
+                    foreach (var item in Model.LichSuChamCong)
+                    {
+                        string renderBadge = item.StatusBadgeCssClass;
+                        if (item.TrangThai == "Hoàn tất" || item.TrangThai == "Chưa check-out")
+                        {
+                            renderBadge = "bg-gray-100 text-gray-700";
+                        }
+
+                        <div class="history-item-card">
+                            <div class="history-date">
+                                <span class="day">@item.NgayFormatted</span>
+                                <span class="weekday">@item.ThuFormatted</span>
+                            </div>
+                            <div class="history-details">
+                                <div class="time-row">
+                                    <span class="time-block">Vào: <strong>@item.GioVaoFormatted</strong></span>
+                                    <span class="time-block">Ra: <strong>@item.GioRaFormatted</strong></span>
+                                </div>
+                                <span class="att-badge custom-badge @renderBadge">@item.TrangThai</span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">Không có dữ liệu chấm công trong tháng này.</div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/Staff/Attendance/Attendance.js"></script>

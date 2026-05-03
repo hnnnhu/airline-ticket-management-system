@@ -1,0 +1,347 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.UserProfileViewModel
+
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="~/css/Staff/Profile/UserProfile.css" rel="stylesheet" />
+
+<div class="profile-container animate-fade-in">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="custom-alert alert-success shadow-sm" id="successAlert">
+            <i class="fas fa-check-circle alert-icon"></i>
+            <span class="alert-text">@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close-alert" onclick="closeAlert('successAlert')"><i class="fas fa-times"></i></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="custom-alert alert-danger shadow-sm" id="errorAlert">
+            <i class="fas fa-exclamation-triangle alert-icon"></i>
+            <span class="alert-text">@TempData["ErrorMessage"]</span>
+            <button type="button" class="btn-close-alert" onclick="closeAlert('errorAlert')"><i class="fas fa-times"></i></button>
+        </div>
+    }
+
+    <div class="modern-card profile-hero mb-4">
+        <div class="hero-body">
+            <div class="avatar-wrapper">
+                <img src="@Model.Header.AvatarUrl" onerror="this.src='https://ui-avatars.com/api/?name=@Model.Header.FullName&background=2563EB&color=fff';" alt="Avatar" class="profile-avatar" id="profileAvatarImg">
+                @if (Model.Permissions.IsCurrentUser)
+                {
+                    <button type="button" class="avatar-edit-btn shadow-sm" onclick="triggerAvatarUpload()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <form id="avatarUploadForm" asp-action="UploadAvatar" asp-controller="UserProfile" method="post" enctype="multipart/form-data" class="d-none">
+                        <input type="hidden" name="maNV" value="@Model.PersonalInfoTab.MaNV" />
+                        <input type="file" id="avatarFileInput" name="avatarFile" accept=".jpg, .jpeg, .png" onchange="submitAvatarForm()" />
+                    </form>
+                }
+            </div>
+
+            <div class="hero-info">
+                <h1 class="hero-name">@Model.Header.FullName</h1>
+                <div class="hero-meta">
+                    <span><i class="fas fa-briefcase me-1"></i> @Model.Header.JobTitle</span>
+                </div>
+                <span class="modern-badge badge-primary mt-2">
+                    <span class="status-indicator"></span> @Model.Header.StatusName
+                </span>
+            </div>
+
+            <div class="hero-actions">
+                @if (Model.Permissions.IsCurrentUser)
+                {
+                    <button type="button" class="btn action-btn btn-light" onclick="openModal('changePasswordModal')">
+                        <i class="fas fa-key text-secondary"></i> Đổi mật khẩu
+                    </button>
+                }
+                @if (Model.Permissions.CanEditPersonalInfo)
+                {
+                    <button type="button" class="btn action-btn primary-action shadow-sm" onclick="toggleEditMode()">
+                        <i class="fas fa-edit"></i> Chỉnh sửa hồ sơ
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <div class="left-panel">
+            <div class="modern-card mb-4">
+                <div class="card-header pt-4 px-4">
+                    <h3 class="section-title"><i class="fas fa-user-circle text-primary me-2"></i> Thông tin cơ bản</h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="data-group"><span class="data-label">Mã nhân viên</span><span class="data-value fw-medium">@Model.LeftPanel.EmployeeCode</span></div>
+                    <div class="data-group"><span class="data-label">Email</span><span class="data-value">@Model.LeftPanel.Email</span></div>
+                    <div class="data-group"><span class="data-label">Số điện thoại</span><span class="data-value">@Model.LeftPanel.Phone</span></div>
+                    <div class="data-group"><span class="data-label">Ngày sinh</span><span class="data-value">@(Model.LeftPanel.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A")</span></div>
+                    <div class="data-group mb-0"><span class="data-label">Giới tính</span><span class="data-value">@Model.LeftPanel.Gender</span></div>
+                </div>
+            </div>
+
+            <div class="modern-card bg-primary-gradient mb-4 shadow-sm">
+                <div class="card-body p-4 bento-stats text-white">
+                    <div class="stat-item">
+                        <span class="stat-value">@Model.LeftPanel.WorkingDaysThisMonth</span>
+                        <span class="stat-label">Ngày công</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value">@Model.LeftPanel.OTHoursThisMonth</span>
+                        <span class="stat-label">Giờ OT</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value">@Model.LeftPanel.RemainingLeaveDays</span>
+                        <span class="stat-label">Phép dư</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modern-card">
+                <div class="card-header pt-4 px-4">
+                    <h3 class="section-title"><i class="fas fa-id-badge text-primary me-2"></i> Trạng thái làm việc</h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="data-group"><span class="data-label">Ngày vào làm</span><span class="data-value">@(Model.LeftPanel.JoinDate?.ToString("dd/MM/yyyy") ?? "N/A")</span></div>
+                    <div class="data-group"><span class="data-label">Loại hợp đồng</span><span class="modern-badge badge-light w-fit mt-1">@Model.LeftPanel.ContractType</span></div>
+                    <div class="data-group mb-0"><span class="data-label">Quản lý trực tiếp</span><span class="data-value">@Model.LeftPanel.DirectManagerName</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-panel">
+            <div class="modern-card h-100">
+                <div class="tabs-wrapper p-4 pb-0">
+                    <ul class="segmented-control" id="profileTabs">
+                        <li><button class="nav-link active" onclick="switchTab(event, 'overview')">Tổng quan</button></li>
+                        <li><button class="nav-link" onclick="switchTab(event, 'personal')">Cá nhân</button></li>
+                        <li><button class="nav-link" onclick="switchTab(event, 'work')">Công việc</button></li>
+                        <li><button class="nav-link" onclick="switchTab(event, 'attendance')">Chấm công</button></li>
+                        <li><button class="nav-link" onclick="switchTab(event, 'activity')">Hoạt động</button></li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4 tab-content-wrapper">
+                    
+                    <div class="custom-tab-pane active" id="overview">
+                        <div class="bento-grid">
+                            <div class="bento-card bento-col-2 bento-hover">
+                                <h4 class="bento-title mb-4"><i class="fas fa-clock text-primary me-2"></i> Trạng thái hôm nay</h4>
+                                <div class="flex-between align-center">
+                                    <div class="time-block text-center">
+                                        <span class="time-label">Check-in</span>
+                                        <span class="time-value text-success">@(Model.OverviewTab.TodayCheckIn?.ToString(@"hh\:mm") ?? "--:--")</span>
+                                    </div>
+                                    <div class="time-divider"><i class="fas fa-arrow-right text-muted opacity-50"></i></div>
+                                    <div class="time-block text-center">
+                                        <span class="time-label">Check-out</span>
+                                        <span class="time-value">@(Model.OverviewTab.TodayCheckOut?.ToString(@"hh\:mm") ?? "--:--")</span>
+                                    </div>
+                                    <div class="status-block ms-auto text-end">
+                                        <span class="time-label">Trạng thái</span>
+                                        <span class="modern-badge badge-primary-subtle mt-1">@Model.OverviewTab.TodayAttendanceStatus</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bento-card bento-hover bg-success-subtle text-center flex-column-center border-success">
+                                <span class="time-label text-success fw-bold">CHUYÊN CẦN</span>
+                                <h2 class="text-success fw-bold mt-2 mb-0 text-xl">98%</h2>
+                                <small class="text-success opacity-75">Tháng này</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="custom-tab-pane" id="personal">
+                        <form asp-action="UpdatePersonalInfo" asp-controller="UserProfile" method="post" id="personalInfoForm">
+                            <input type="hidden" asp-for="PersonalInfoTab.MaNV" />
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Họ</label>
+                                    <input asp-for="PersonalInfoTab.Ho" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tên</label>
+                                    <input asp-for="PersonalInfoTab.Ten" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Ngày sinh</label>
+                                    <input asp-for="PersonalInfoTab.NgaySinh" type="date" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Giới tính</label>
+                                    <select asp-for="PersonalInfoTab.GioiTinh" class="form-control inline-input" disabled>
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">CCCD / Passport</label>
+                                    <input asp-for="PersonalInfoTab.CCCD" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Số điện thoại</label>
+                                    <input asp-for="PersonalInfoTab.SDT" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group col-full">
+                                    <label class="form-label">Email cá nhân</label>
+                                    <input asp-for="PersonalInfoTab.Email" type="email" class="form-control inline-input" readonly />
+                                </div>
+                                <div class="form-group col-full">
+                                    <label class="form-label">Địa chỉ</label>
+                                    <textarea asp-for="PersonalInfoTab.DiaChi" class="form-control inline-input" rows="2" readonly></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions mt-4 pt-4 border-top" id="formActions" style="display: none;">
+                                <div class="flex-end gap-3">
+                                    <button type="button" class="btn btn-light action-btn" onclick="cancelEditMode()">Hủy bỏ</button>
+                                    <button type="submit" class="btn btn-primary action-btn shadow-sm"><i class="fas fa-save me-2"></i>Lưu thay đổi</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="custom-tab-pane" id="work">
+                        <div class="grid-2-col mb-4">
+                            <div>
+                                <div class="data-group"><span class="data-label">Chức vụ hiện tại</span><span class="data-value fw-bold">@Model.WorkInfoTab.RoleName</span></div>
+                                <div class="data-group">
+                                    <span class="data-label">Trạng thái làm việc</span>
+                                    <span class="modern-badge badge-success-subtle w-fit mt-1"><span class="status-indicator"></span> @Model.WorkInfoTab.WorkStatus</span>
+                                </div>
+                            </div>
+                            <div>
+                                @if (Model.Permissions.CanViewSalary)
+                                {
+                                    <div class="salary-box bento-hover h-100 flex-column-center">
+                                        <span class="data-label mb-2"><i class="fas fa-lock me-1"></i> Lương cơ bản (Bảo mật)</span>
+                                        <span class="salary-value text-primary">@(Model.WorkInfoTab.BaseSalary?.ToString("N0") ?? "Chưa cập nhật") <span class="salary-currency">VNĐ</span></span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 fw-bold section-subtitle"><i class="fas fa-history me-2"></i>Lịch sử công tác</h5>
+                        <div class="table-responsive">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Chức danh</th>
+                                        <th>Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.JobHistories != null && Model.JobHistories.Any())
+                                    {
+                                        foreach (var history in Model.JobHistories)
+                                        {
+                                            <tr>
+                                                <td class="fw-medium">@history.StartDate.ToString("MM/yyyy") - @(history.EndDate?.ToString("MM/yyyy") ?? "Hiện tại")</td>
+                                                <td><span class="modern-badge badge-light border">@history.RoleName</span></td>
+                                                <td class="text-muted small">@history.Note</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="3" class="text-center text-muted py-4">Chưa có dữ liệu lịch sử công tác.</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="custom-tab-pane" id="attendance">
+                        <div class="table-responsive">
+                            <table class="modern-table table-hover">
+                                <thead>
+                                    <tr><th>Ngày ghi nhận</th><th>Check-in</th><th>Check-out</th><th>Trạng thái</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var record in Model.AttendanceTab.Records)
+                                    {
+                                        <tr>
+                                            <td class="fw-medium">@record.Date.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-muted">@(record.CheckIn?.ToString(@"hh\:mm") ?? "--:--")</td>
+                                            <td class="text-muted">@(record.CheckOut?.ToString(@"hh\:mm") ?? "--:--")</td>
+                                            <td>
+                                                <span class="modern-badge dynamic-badge @record.StatusColor">
+                                                    <span class="status-indicator"></span> @record.Status
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="custom-tab-pane" id="activity">
+                        <div class="smart-timeline">
+                            @foreach (var log in Model.ActivityLogTab.Logs)
+                            {
+                                <div class="timeline-item">
+                                    <div class="timeline-icon text-primary shadow-sm"><i class="fas @(log.ActionType.Contains("Cập nhật") ? "fa-edit" : "fa-bolt")"></i></div>
+                                    <div class="timeline-content modern-card p-3">
+                                        <div class="flex-between align-baseline mb-1">
+                                            <h5 class="timeline-title">@log.ActionType <span class="text-muted fw-normal">trên</span> @log.ModuleName</h5>
+                                            <span class="timeline-time text-muted small"><i class="far fa-clock me-1"></i>@log.Timestamp.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <p class="timeline-desc mb-0 small">@log.Description</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="changePasswordModal">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fas fa-lock text-primary me-2"></i> Đổi mật khẩu</h5>
+                <button type="button" class="btn-close-modal" onclick="closeModal('changePasswordModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form asp-action="ChangePassword" asp-controller="UserProfile" method="post" id="changePasswordForm">
+                <div class="modal-body p-4">
+                    <input type="hidden" asp-for="ChangePasswordTab.MaNV" />
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium">Mật khẩu hiện tại</label>
+                        <input asp-for="ChangePasswordTab.OldPassword" type="password" class="form-control" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-medium">Mật khẩu mới</label>
+                        <input asp-for="ChangePasswordTab.NewPassword" type="password" class="form-control" required minlength="6" />
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-medium">Xác nhận mật khẩu</label>
+                        <input asp-for="ChangePasswordTab.ConfirmPassword" type="password" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer px-4 pb-4">
+                    <button type="button" class="btn btn-light action-btn" onclick="closeModal('changePasswordModal')">Hủy</button>
+                    <button type="submit" class="btn btn-primary action-btn px-4">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/Staff/Profile/UserProfile.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,558 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.Step5_FinalizeVM
+
+<style>
+    /* =======================================
+       1. VARIABLES & BỐ CỤC CHUNG
+    ======================================= */
+    :root {
+        --finalize-navy: #0B2447;
+        --finalize-blue: #19376D;
+        --finalize-accent: #FFD93D;
+        --finalize-bg: #F8FAFC;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --success-color: #10B981;
+    }
+
+    body { background-color: var(--finalize-bg); }
+
+    .step5-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 30px;
+        align-items: start;
+        animation: fadeIn 0.6s ease forwards;
+    }
+
+    .finalize-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 25px;
+    }
+
+    .confirm-notice-box {
+        background: linear-gradient(to right, #eff6ff, #ffffff);
+        border-left: 5px solid var(--finalize-blue) !important;
+    }
+
+    /* =======================================
+       2. TÓM TẮT ĐƠN HÀNG
+    ======================================= */
+    .summary-card-finalize {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-header-finalize {
+        background: var(--finalize-navy);
+        color: white;
+        padding: 18px 25px;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .summary-body-finalize { padding: 25px; }
+    
+    .brief-group label {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+    .highlight-route { font-size: 18px; font-weight: 800; color: var(--finalize-navy); }
+    .highlight-sub-finalize { font-weight: 600; color: var(--text-main); font-size: 16px; }
+
+    .price-row-finalize {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 15px;
+        color: var(--text-muted);
+    }
+    .price-row-finalize.total {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px dashed #CBD5E1;
+        color: var(--finalize-navy);
+        font-weight: 900;
+        font-size: 22px;
+    }
+
+    /* =======================================
+       3. BUTTONS ĐIỀU HƯỚNG
+    ======================================= */
+    .finalize-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-action-finalize {
+        border-radius: 10px;
+        padding: 14px 28px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-back-finalize { background: #FFFFFF; border: 1px solid #CBD5E1; color: var(--text-muted); }
+    .btn-back-finalize:hover { border-color: var(--text-main); color: var(--text-main); background: #F1F5F9; }
+
+    .btn-issue-ticket { 
+        background: var(--finalize-blue); 
+        color: white;
+        box-shadow: 0 4px 12px rgba(25, 55, 109, 0.3);
+    }
+    .btn-issue-ticket:hover { background: var(--finalize-navy); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(11, 36, 71, 0.4); }
+    .btn-issue-ticket:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    /* =======================================
+       4. GIAO DIỆN VÉ CHUYÊN NGHIỆP (PREMIUM BOARDING PASS)
+    ======================================= */
+    #ticket-success-view { animation: slideInUp 0.6s ease forwards; }
+
+    .ticket-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 40px 0;
+        filter: drop-shadow(0 20px 30px rgba(0,0,0,0.1));
+    }
+
+    .premium-ticket {
+        display: flex;
+        background: #FFFFFF;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 950px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Răng cưa chia vé */
+    .ticket-left {
+        flex: 2.2;
+        padding: 35px 40px;
+        border-right: 2px dashed #CBD5E1;
+        position: relative;
+    }
+    .ticket-right {
+        flex: 1;
+        background: #F8FAFC;
+        padding: 35px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ticket-left::after, .ticket-left::before {
+        content: ''; position: absolute; right: -12px; width: 24px; height: 24px; 
+        background: var(--finalize-bg); border-radius: 50%; z-index: 2;
+        box-shadow: inset 0px 3px 5px rgba(0,0,0,0.05);
+    }
+    .ticket-left::before { top: -12px; }
+    .ticket-left::after { bottom: -12px; box-shadow: inset 0px -3px 5px rgba(0,0,0,0.05); }
+
+    /* Header Vé */
+    .ticket-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+    }
+    .brand-logo { font-size: 26px; font-weight: 900; color: var(--finalize-navy); display: flex; align-items: center; gap: 8px;}
+    .brand-logo i { color: var(--finalize-accent); font-size: 32px; }
+    .flight-class { background: var(--finalize-navy); color: var(--finalize-accent); font-size: 12px; font-weight: 700; padding: 6px 16px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px;}
+
+    /* Tuyến bay chính */
+    .flight-route-display {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+    }
+    .route-point { text-align: center; }
+    .route-point h2 { font-size: 42px; font-weight: 900; color: var(--finalize-navy); margin: 0; line-height: 1; }
+    .route-point p { font-size: 14px; color: var(--text-muted); margin: 5px 0 0 0; font-weight: 600; }
+    
+    .flight-visual { flex: 1; position: relative; margin: 0 30px; display: flex; align-items: center; justify-content: center;}
+    .flight-visual::before { content: ''; position: absolute; width: 100%; height: 2px; border-top: 2px dashed #CBD5E1; top: 50%; z-index: 1; }
+    .flight-visual i { position: relative; z-index: 2; font-size: 28px; color: var(--finalize-blue); background: #fff; padding: 0 10px; }
+
+    /* Grid thông tin chuyến bay */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        background: #F1F5F9;
+        padding: 20px;
+        border-radius: 12px;
+    }
+    .info-item label { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .info-item span { display: block; font-size: 15px; font-weight: 800; color: var(--text-main); }
+
+    /* Cuống vé (Phần bên phải) */
+    .stub-pnr { text-align: center; margin-bottom: 25px; }
+    .stub-pnr label { display: block; font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .stub-pnr .pnr-code { font-size: 32px; font-weight: 900; color: var(--finalize-navy); letter-spacing: 2px; }
+
+    .stub-info-group { margin-bottom: 15px; }
+    .stub-info-group label { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+    .stub-info-group span { display: block; font-size: 14px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .barcode-area {
+        margin-top: auto;
+        text-align: center;
+        padding-top: 20px;
+    }
+    /* Fake barcode using CSS */
+    .barcode {
+        height: 45px;
+        width: 100%;
+        background: repeating-linear-gradient(
+            to right,
+            #1E293B 0, #1E293B 3px, transparent 3px, transparent 5px,
+            #1E293B 5px, #1E293B 6px, transparent 6px, transparent 9px,
+            #1E293B 9px, #1E293B 13px, transparent 13px, transparent 15px
+        );
+        margin-bottom: 5px;
+    }
+    .barcode-text { font-size: 10px; color: var(--text-muted); letter-spacing: 4px; }
+
+    /* Hành động sau khi xuất vé */
+    .issue-actions { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+    .btn-after-issue { border-radius: 8px; padding: 12px 24px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: 0.3s; cursor: pointer; border: none; }
+    .btn-dl-img { background: var(--finalize-navy); color: white; }
+    .btn-dl-pdf { background: #F1F5F9; color: var(--finalize-navy); border: 1px solid #CBD5E1; }
+    .btn-new-order { background: transparent; color: var(--success-color); border: 1px solid var(--success-color); }
+    .btn-after-issue:hover { filter: brightness(0.95); transform: translateY(-1px); }
+
+    @@keyframes slideInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+
+<div class="step5-container">
+    <div class="step-header-finalize mb-4">
+        <h3 class="fw-bold" style="color: var(--finalize-navy); margin: 0; font-size: 24px;">5. Xác nhận & Xuất vé</h3>
+        <p class="text-muted mt-1">Kiểm tra thông tin lần cuối trước khi phát hành vé điện tử chính thức.</p>
+    </div>
+
+    <div id="confirm-view">
+        <div class="step5-grid">
+            <div class="left-col">
+                <div class="finalize-card confirm-notice-box py-4 px-4 d-flex align-items-center gap-4">
+                    <div style="background: rgba(25, 55, 109, 0.1); padding: 20px; border-radius: 50%;">
+                        <i class='bx bx-check-shield' style="font-size: 48px; color: var(--finalize-blue);"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-2" style="color: var(--finalize-navy);">Dữ liệu đã sẵn sàng</h4>
+                        <p class="text-muted m-0" style="font-size: 14px; line-height: 1.6;">
+                            Hệ thống đã tập hợp đầy đủ dữ liệu đặt chỗ. Vui lòng đối chiếu kỹ phần tóm tắt. Hành động xuất vé sẽ ghi nhận thẳng vào cơ sở dữ liệu và <span class="text-danger fw-bold">không thể hoàn tác</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="summary-card-finalize">
+                    <div class="summary-header-finalize">
+                        <i class='bx bx-receipt'></i> Tóm tắt đơn hàng
+                    </div>
+                    <div class="summary-body-finalize">
+                        <div class="brief-group">
+                            <label>Hành trình</label>
+                            <span id="final-sum-route" class="highlight-route d-block mt-1">---</span>
+                        </div>
+                        <div class="brief-group mt-3">
+                            <label>Hành khách</label>
+                            <span id="final-sum-pax" class="highlight-sub-finalize d-block mt-1">---</span>
+                        </div>
+                        <hr class="dashed mt-4 mb-4" style="border-top: 1px dashed #CBD5E1;">
+                        <div class="price-row-finalize">
+                            <span>Giá vé cơ bản (<span id="final-sum-pax-count">0</span>x)</span>
+                            <span class="fw-bold text-dark" id="final-sum-base-fare">0 ₫</span>
+                        </div>
+                        <div class="price-row-finalize">
+                            <span>Thuế & Phí dịch vụ</span>
+                            <span class="fw-bold text-dark" id="final-sum-taxes">0 ₫</span>
+                        </div>
+                        
+                        <div class="price-row-finalize total">
+                            <span>TỔNG CỘNG</span>
+                            <span id="final-sum-total">0 ₫</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="finalize-actions">
+            <button type="button" class="btn-action-finalize btn-back-finalize" onclick="prevStep(5)">
+                <i class='bx bx-arrow-back'></i> Quay lại Bước 4
+            </button>
+            <button type="button" class="btn-action-finalize btn-issue-ticket" onclick="executeFinalBooking()" id="btn-issue-ticket">
+                <i class='bx bx-printer'></i> XÁC NHẬN XUẤT VÉ
+            </button>
+        </div>
+    </div>
+
+    <div id="ticket-success-view" style="display: none;">
+        <div class="d-flex justify-content-center mb-4">
+            <div class="d-flex align-items-center gap-3 px-4 py-3 rounded-3" style="background: #ECFDF5; border: 1px solid #34D399; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);">
+                <i class='bx bxs-check-circle text-success' style="font-size: 28px;"></i>
+                <div>
+                    <h5 class="fw-bold text-success m-0">Xuất vé thành công!</h5>
+                    <span class="text-success small">Vé điện tử đã được phát hành và lưu vào hệ thống cơ sở dữ liệu.</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="ticket-render-area" class="ticket-wrapper">
+            <div class="premium-ticket">
+                <div class="ticket-left">
+                    <div class="ticket-header-top">
+                        <div class="brand-logo">
+                            <i class='bx bxs-paper-plane'></i>
+                            <span id="ticket-airline-name">AeroGate</span>
+                        </div>
+                        <div class="flight-class">Economy Class</div>
+                    </div>
+
+                    <div class="flight-route-display">
+                        <div class="route-point">
+                            <h2 id="ticket-dep-code">SGN</h2>
+                            <p id="ticket-dep-airport">Hồ Chí Minh</p>
+                        </div>
+                        <div class="flight-visual">
+                            <i class='bx bxs-plane-alt'></i>
+                        </div>
+                        <div class="route-point">
+                            <h2 id="ticket-arr-code">HAN</h2>
+                            <p id="ticket-arr-airport">Hà Nội</p>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Ngày bay</label>
+                            <span id="ticket-dep-date">--/--/----</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Giờ khởi hành</label>
+                            <span id="ticket-dep-time">--:--</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Giờ hạ cánh</label>
+                            <span id="ticket-arr-time">--:--</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Chuyến bay</label>
+                            <span id="ticket-flight-no">VN-000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-right">
+                    <div class="stub-pnr">
+                        <label>Mã đặt chỗ (PNR)</label>
+                        <div class="pnr-code" id="ticket-pnr-code">------</div>
+                    </div>
+
+                    <div class="stub-info-group">
+                        <label>Hành khách</label>
+                        <span id="ticket-pax-name">---</span>
+                    </div>
+                    <div class="stub-info-group">
+                        <label>Giấy tờ (CCCD/Passport)</label>
+                        <span id="ticket-pax-cccd">---</span>
+                    </div>
+                    <div class="stub-info-group d-flex justify-content-between mt-3">
+                        <div>
+                            <label>Gate</label>
+                            <span style="font-size: 18px;">TBD</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <label>Seat</label>
+                            <span style="font-size: 18px;">TBD</span>
+                        </div>
+                    </div>
+
+                    <div class="barcode-area">
+                        <div class="barcode"></div>
+                        <div class="barcode-text" id="ticket-barcode-num">01234567890123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="issue-actions">
+            <button type="button" class="btn-after-issue btn-dl-img" onclick="downloadTicket('png')">
+                <i class='bx bx-image-alt'></i> Lưu ảnh vé (PNG)
+            </button>
+            <button type="button" class="btn-after-issue btn-dl-pdf" onclick="downloadTicket('pdf')">
+                <i class='bx bxs-file-pdf'></i> Xuất PDF
+            </button>
+            <button type="button" class="btn-after-issue btn-new-order" onclick="window.location.reload()">
+                <i class='bx bx-plus-circle'></i> Tạo Booking mới
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    // =========================================================================
+    // 1. RENDER THÔNG TIN BẢNG TÓM TẮT
+    // =========================================================================
+    function renderStep5ClientSummary() {
+        if (!orderState || !orderState.FlightConfirm) return;
+
+        document.getElementById('final-sum-route').innerText = orderState.FlightConfirm.TuyenBay || `Mã CB: ${orderState.FlightConfirm.MaChuyenBay}`;
+        document.getElementById('final-sum-pax').innerText = `${orderState.SoLuongHanhKhach} Hành khách`;
+        document.getElementById('final-sum-pax-count').innerText = orderState.SoLuongHanhKhach;
+
+        document.getElementById('final-sum-base-fare').innerText = orderState.TotalBaseFare.toLocaleString('vi-VN') + ' ₫';
+        document.getElementById('final-sum-taxes').innerText = orderState.ThuePhi.toLocaleString('vi-VN') + ' ₫';
+        document.getElementById('final-sum-total').innerText = orderState.TotalPayable.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    // =========================================================================
+    // 2. THỰC THI POST DỮ LIỆU
+    // =========================================================================
+    function executeFinalBooking() {
+        const btn = document.getElementById('btn-issue-ticket');
+        if (btn) {
+            btn.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> ĐANG XỬ LÝ...";
+            btn.disabled = true;
+        }
+
+        let paymentRadios = document.querySelector('input[name="PaymentMethod"]:checked');
+        let paymentMethod = paymentRadios ? parseInt(paymentRadios.value) : 1;
+
+        orderState.Step4_Checkout = {
+            PhuongThucThanhToan: paymentMethod,
+            TotalPayable: orderState.TotalPayable
+        };
+
+        fetch('/Staff/TicketOrder/ConfirmBooking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderState) 
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                fillTicketDataAndShow(res.data);
+            } else {
+                showError(5, res.message || "Xuất vé thất bại. Vui lòng kiểm tra lại dữ liệu.");
+                resetIssueButton(btn);
+            }
+        })
+        .catch(err => {
+            console.error("Master Checkout Error:", err);
+            showError(5, "Lỗi hệ thống! Quá trình xuất vé bị gián đoạn.");
+            resetIssueButton(btn);
+        });
+    }
+
+    function resetIssueButton(btn) {
+        if (btn) {
+            btn.innerHTML = "<i class='bx bx-printer'></i> XÁC NHẬN XUẤT VÉ";
+            btn.disabled = false;
+        }
+    }
+
+    // =========================================================================
+    // 3. ĐỔ DỮ LIỆU VÀO VÉ ĐIỆN TỬ
+    // =========================================================================
+    function fillTicketDataAndShow(serverData) {
+        const flightInfo = orderState.DisplayInfo || {};
+        const mainPax = orderState.PassengerInfo.DanhSachHanhKhach[0];
+        const pnr = serverData.pnrCode || 'TBD999';
+
+        document.getElementById('ticket-pnr-code').innerText = pnr;
+        document.getElementById('ticket-airline-name').innerText = flightInfo.AirlineName || 'AeroGate';
+        
+        // Cố gắng tách mã SGN/HAN từ chuỗi hiển thị nếu có, hoặc để mặc định
+        document.getElementById('ticket-dep-code').innerText = flightInfo.MaSanBayDi || 'DEP';
+        document.getElementById('ticket-arr-code').innerText = flightInfo.MaSanBayDen || 'ARR';
+        
+        document.getElementById('ticket-dep-airport').innerText = flightInfo.TenDi || 'Sân bay đi';
+        document.getElementById('ticket-arr-airport').innerText = flightInfo.TenDen || 'Sân bay đến';
+        
+        document.getElementById('ticket-dep-time').innerText = flightInfo.DepTime || '--:--';
+        document.getElementById('ticket-arr-time').innerText = flightInfo.ArrTime || '--:--';
+        
+        // Mock mã chuyến bay & mã vạch
+        document.getElementById('ticket-flight-no').innerText = orderState.FlightConfirm.MaChuyenBay || 'VN-000';
+        document.getElementById('ticket-barcode-num').innerText = Math.floor(100000000000 + Math.random() * 900000000000);
+        
+        let rawDate = orderState.FlightConfirm.NgayBay;
+        let dateStr = rawDate ? new Date(rawDate).toLocaleDateString('vi-VN') : '--/--/----';
+        document.getElementById('ticket-dep-date').innerText = dateStr;
+
+        document.getElementById('ticket-pax-name').innerText = `${mainPax.Ho} ${mainPax.Ten}`;
+        document.getElementById('ticket-pax-cccd').innerText = mainPax.CCCD_Passport || 'Không có';
+
+        // Ẩn view cũ, show vé
+        document.getElementById('confirm-view').style.display = 'none';
+        let pageHeader = document.querySelector('.page-header');
+        if(pageHeader) pageHeader.style.display = 'none'; 
+        
+        document.getElementById('ticket-success-view').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if(typeof STORAGE_KEY !== 'undefined'){
+            sessionStorage.removeItem(STORAGE_KEY);
+        }
+    }
+
+    // =========================================================================
+    // 4. TIỆN ÍCH: TẢI VÉ (PDF/PNG)
+    // =========================================================================
+    function downloadTicket(format) {
+        const ticketArea = document.querySelector('.premium-ticket');
+        const pnr = document.getElementById('ticket-pnr-code').innerText;
+        const canvasOptions = { scale: 2, backgroundColor: null, useCORS: true };
+
+        if (format === 'png') {
+            html2canvas(ticketArea, canvasOptions).then(function(canvas) {
+                const link = document.createElement('a');
+                link.download = `E-Ticket_${pnr}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        } 
+        else if (format === 'pdf') {
+            const { jsPDF } = window.jspdf;
+            html2canvas(ticketArea, canvasOptions).then(function(canvas) {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('l', 'px', 'a4');
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth() - 40; // trừ lề
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                pdf.addImage(imgData, 'PNG', 20, 40, pdfWidth, pdfHeight);
+                pdf.save(`E-Ticket_${pnr}.pdf`);
+            });
+        }
+    }
+</script>

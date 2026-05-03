@@ -1,0 +1,239 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.LeavePageViewModel
+@{
+    ViewData["Title"] = "Đơn nghỉ phép";
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="~/css/Staff/Profile/Leave.css" rel="stylesheet" />
+
+<input type="hidden" id="hiddenQuotaConLai" value="@Model.QuotaSummary.ConLai" />
+
+<div class="saas-container">
+    
+    <div class="saas-header">
+        <div>
+            <h2 class="saas-title">Đơn nghỉ phép</h2>
+            <p class="saas-subtitle">Tạo và quản lý yêu cầu nghỉ phép của bạn</p>
+        </div>
+    </div>
+
+    <div class="saas-quota-grid">
+        <div class="saas-quota-card">
+            <span class="saas-quota-label">Tổng phép năm</span>
+            <span class="saas-quota-value text-blue">@Model.QuotaSummary.TongPhepNam</span>
+        </div>
+        <div class="saas-quota-card">
+            <span class="saas-quota-label">Đã dùng</span>
+            <span class="saas-quota-value text-orange">@Model.QuotaSummary.DaDung</span>
+        </div>
+        <div class="saas-quota-card saas-quota-highlight">
+            <span class="saas-quota-label">Còn lại (@Model.QuotaSummary.NamHienTai)</span>
+            <span class="saas-quota-value text-green" id="quotaConLaiDisplay">@Model.QuotaSummary.ConLai</span>
+        </div>
+    </div>
+
+    <div class="saas-main-grid">
+        
+        <div class="saas-panel saas-form-panel">
+            <h3 class="saas-panel-heading">Chi tiết đơn xin nghỉ</h3>
+            
+            <form id="leaveForm" asp-action="SubmitLeave" asp-controller="Leave" asp-area="Staff" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="saas-error-msg mb-4"></div>
+
+                <div class="saas-form-row">
+                    <div class="saas-form-group">
+                        <label asp-for="LeaveForm.NgayBatDau" class="saas-label"></label>
+                        <input asp-for="LeaveForm.NgayBatDau" type="date" id="ngayBatDau" class="saas-input" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="LeaveForm.NgayBatDau" class="saas-error-msg"></span>
+                    </div>
+                    <div class="saas-form-group">
+                        <label asp-for="LeaveForm.NgayKetThuc" class="saas-label"></label>
+                        <input asp-for="LeaveForm.NgayKetThuc" type="date" id="ngayKetThuc" class="saas-input" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="LeaveForm.NgayKetThuc" class="saas-error-msg" id="errNgayKetThuc"></span>
+                    </div>
+                </div>
+
+                <div class="saas-form-group bg-soft border-radius-lg p-3 mb-4">
+                    <label class="saas-toggle-switch">
+                        <input asp-for="LeaveForm.NghiNuaNgay" type="checkbox" id="nghiNuaNgay">
+                            <span class="saas-toggle-slider"></span>
+                            <span class="saas-toggle-label font-medium">Nghỉ nửa ngày (Chỉ áp dụng trong 1 ngày)</span>
+                        </label>
+
+                        <div id="buoiNghiContainer" style="display:none; margin-top: 12px; margin-left: 50px;">
+                            <label class="saas-radio-btn mr-4">
+                                <input asp-for="LeaveForm.BuoiNghi" type="radio" value="Sáng" id="buoiSang">
+                                    <span>Buổi Sáng</span>
+                                </label>
+                                <label class="saas-radio-btn">
+                                    <input asp-for="LeaveForm.BuoiNghi" type="radio" value="Chiều" id="buoiChieu">
+                                        <span>Buổi Chiều</span>
+                                    </label>
+                                    <span asp-validation-for="LeaveForm.BuoiNghi" class="saas-error-msg block mt-1"></span>
+                                </div>
+                            </div>
+
+                            <div class="saas-form-group mb-4">
+                                <label asp-for="LeaveForm.LoaiNghi" class="saas-label"></label>
+                                <select asp-for="LeaveForm.LoaiNghi" asp-items="Html.GetEnumSelectList<AirlineTicketManagementSystem.Enums.LoaiNghiPhep>()" class="saas-input" id="loaiNghiSelect"></select>
+                                <span asp-validation-for="LeaveForm.LoaiNghi" class="saas-error-msg"></span>
+                            </div>
+
+                            <div class="saas-form-group mb-4" id="fileDinhKemContainer" style="display:none;">
+                                <label asp-for="LeaveForm.FileDinhKem" class="saas-label">Giấy chứng nhận y tế <span style="color: #ef4444;">*</span></label>
+                                <input asp-for="LeaveForm.FileDinhKem" class="saas-input saas-file-input" type="file" id="fileUpload" accept=".pdf,.jpg,.jpeg,.png" />
+                                <span class="saas-input-hint">Hỗ trợ PDF, JPG, PNG (< 5MB). Bắt buộc đối với nghỉ ốm.</span>
+                                <span asp-validation-for="LeaveForm.FileDinhKem" class="saas-error-msg block"></span>
+                            </div>
+
+                            <div class="saas-form-group mb-4">
+                                <div class="flex-between">
+                                    <label asp-for="LeaveForm.LyDo" class="saas-label"></label>
+                                    <div class="saas-tags">
+                                        <span class="saas-tag" onclick="appendReason('Đi du lịch')">🛫 Du lịch</span>
+                                        <span class="saas-tag" onclick="appendReason('Giải quyết việc gia đình')">🏡 Việc gia đình</span>
+                                        <span class="saas-tag" onclick="appendReason('Khám sức khỏe')">🏥 Khám sức khỏe</span>
+                                    </div>
+                                </div>
+                                <textarea asp-for="LeaveForm.LyDo" class="saas-input" rows="3" placeholder="Nhập chi tiết lý do nghỉ..." id="lyDoTextarea"></textarea>
+                                <span asp-validation-for="LeaveForm.LyDo" class="saas-error-msg"></span>
+                            </div>
+
+                            <div class="saas-approver-box">
+                                <div class="saas-approver-icon"><i class="fas fa-user-tie"></i></div>
+                                <div class="saas-approver-info">
+                                    <span class="saas-approver-label">Người duyệt đơn (Tự động)</span>
+                                    <input asp-for="LeaveForm.TenNguoiDuyet" class="saas-approver-name" readonly />
+                                    <input asp-for="LeaveForm.MaNguoiDuyet" type="hidden" />
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="saas-panel saas-history-panel">
+                        <h3 class="saas-panel-heading">Lịch sử gần đây</h3>
+                        <div class="saas-timeline-container">
+                            @if (Model.RecentRequests != null && Model.RecentRequests.Any())
+                            {
+                                <div class="saas-timeline">
+                                    @foreach (var item in Model.RecentRequests)
+                                    {
+                                        var dotColor = item.TrangThai switch
+                                        {
+                                            AirlineTicketManagementSystem.Enums.TrangThaiDonNghiPhep.DaDuyet => "bg-green",
+                                            AirlineTicketManagementSystem.Enums.TrangThaiDonNghiPhep.TuChoi => "bg-red",
+                                            AirlineTicketManagementSystem.Enums.TrangThaiDonNghiPhep.ChoDuyet => "bg-orange",
+                                            _ => "bg-blue"
+                                        };
+
+                                        <div class="saas-timeline-item" onclick="openLeaveDetail(@item.MaDonNghiPhep)">
+                                            <div class="saas-timeline-dot @dotColor"></div>
+                                            <div class="saas-timeline-content">
+                                                <div class="flex-between">
+                                                    <span class="saas-timeline-date">@item.ThoiGianNghi</span>
+                                                    <span class="saas-status-badge @dotColor">@item.TrangThaiText</span>
+                                                </div>
+                                                <div class="saas-timeline-meta">
+                                                    <span>@item.SoNgayNghi ngày</span> &bull; <span>@item.LoaiNghi.ToString()</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="saas-empty-state">
+                                    <i class="far fa-folder-open saas-empty-icon"></i>
+                                    <p>Bạn chưa có đơn nghỉ phép nào.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="saas-sticky-panel">
+                <div class="saas-cta-summary">
+                    <span class="saas-cta-summary-label">Đang xin nghỉ:</span>
+                    <span class="saas-cta-summary-value" id="stickyDaysDisplay">1</span>
+                    <span class="saas-cta-summary-text">ngày</span>
+                    <div id="stickyWarning" class="saas-cta-warning" style="display:none;">
+                        <i class="fas fa-exclamation-triangle"></i> Vượt phép năm
+                    </div>
+                </div>
+                <div class="saas-cta-actions">
+                    <button type="button" class="saas-btn saas-btn-ghost" onclick="window.history.back();">Hủy</button>
+                    <button type="submit" form="leaveForm" class="saas-btn saas-btn-primary" id="btnSubmit">
+                        Gửi đơn <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="leaveDetailModal" class="saas-md-overlay" style="display: none;">
+                <div class="saas-md-box">
+                    <div class="saas-md-header">
+                        <h3 class="saas-md-title">Chi tiết đơn xin nghỉ</h3>
+                        <button onclick="closeLeaveDetail()" class="saas-md-close"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="saas-md-body">
+                        <div class="saas-md-grid">
+                            <div class="saas-md-col">
+                                <span class="saas-meta-label">Ngày gửi</span>
+                                <span class="saas-meta-value" id="md-ngayTao"></span>
+                            </div>
+                            <div class="saas-md-col">
+                                <span class="saas-meta-label">Trạng thái</span>
+                                <span class="saas-meta-value font-semibold text-blue" id="md-trangThai"></span>
+                            </div>
+                        </div>
+                        <div class="saas-md-grid mt-3">
+                            <div class="saas-md-col">
+                                <span class="saas-meta-label">Loại nghỉ</span>
+                                <span class="saas-meta-value" id="md-loaiNghi"></span>
+                            </div>
+                            <div class="saas-md-col">
+                                <span class="saas-meta-label">Thời gian</span>
+                                <span class="saas-meta-value"><span id="md-thoiGian"></span> (<span id="md-soNgay"></span> ngày)</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="saas-meta-label">Lý do nghỉ</span>
+                            <div class="saas-md-text-box bg-soft" id="md-lyDo"></div>
+                        </div>
+                        <div class="mt-3">
+                            <span class="saas-meta-label text-orange">Phản hồi của quản lý</span>
+                            <div class="saas-md-text-box bg-warning-soft text-orange" id="md-phanHoi"></div>
+                        </div>
+                    </div>
+                    <div class="saas-md-footer">
+                        <button onclick="closeLeaveDetail()" class="saas-btn saas-btn-secondary w-full">Đóng</button>
+                    </div>
+                </div>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="saas-toast" id="customToast">
+                    <div class="saas-toast-content">
+                        <div class="saas-toast-icon"><i class="fas fa-check"></i></div>
+                        <span class="saas-toast-text">@TempData["SuccessMessage"]</span>
+                    </div>
+                </div>
+                <script>
+                    setTimeout(() => {
+                        const toast = document.getElementById('customToast');
+                        if(toast) {
+                            toast.style.opacity = '0';
+                            toast.style.transform = 'translateY(20px)';
+                            setTimeout(() => toast.remove(), 300);
+                        }
+                    }, 4000);
+                </script>
+            }
+
+            @section Scripts {
+                <script src="~/js/Staff/Profile/Leave.js"></script>
+            }

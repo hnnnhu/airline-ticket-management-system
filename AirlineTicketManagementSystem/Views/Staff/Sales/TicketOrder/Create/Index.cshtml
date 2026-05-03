@@ -1,0 +1,82 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.TicketOrderViewModel
+@{
+    ViewData["Title"] = "AeroGate - Tạo Đơn Đặt Vé Mới";
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Staff/Sales/TicketOrder.css" " asp-append-version="true" />
+
+
+    <div id="global-error-banner" class="global-error hidden">
+        <i class='bx bx-error-circle'></i> <span id="error-message">Không thể tiếp tục. Vui lòng kiểm tra thông tin.</span>
+    </div>
+
+    @* --- Stepper Desktop (Chuẩn 5 bước) --- *@
+    <div class="stepper-wrapper desktop-stepper">
+        <div class="step upcoming" data-step="1">
+            <div class="step-circle" title="Nhập thông tin tìm kiếm"><i class='bx bx-search'></i></div>
+            <div class="step-label">Tìm chuyến</div>
+        </div>
+        <div class="step-line" data-line="1"></div>
+
+        <div class="step upcoming" data-step="2">
+            <div class="step-circle" title="Chọn chuyến bay phù hợp"><i class='bx bx-list-check'></i></div>
+            <div class="step-label">Xác nhận</div>
+        </div>
+        <div class="step-line" data-line="2"></div>
+
+        <div class="step upcoming" data-step="3">
+            <div class="step-circle" title="Nhập thông tin hành khách"><i class='bx bx-user'></i></div>
+            <div class="step-label">Hành khách</div>
+        </div>
+        <div class="step-line" data-line="3"></div>
+
+        <div class="step upcoming" data-step="4">
+            <div class="step-circle" title="Thanh toán đơn hàng"><i class='bx bx-credit-card'></i></div>
+            <div class="step-label">Thanh toán</div>
+        </div>
+        <div class="step-line" data-line="4"></div>
+
+        <div class="step upcoming" data-step="5">
+            <div class="step-circle" title="Xác nhận và xuất vé"><i class='bx bx-check-shield'></i></div>
+            <div class="step-label">Xuất vé</div>
+        </div>
+    </div>
+
+    <div class="wizard-content-container mt-4">
+        
+        @* BƯỚC 1: TÌM CHUYẾN *@
+        <div id="form-step-1" class="wizard-step">
+            @await Html.PartialAsync("~/Views/Staff/Sales/TicketOrder/Create/_Step1_Search.cshtml", Model.Step1_SearchData)
+        </div>
+
+        @* BƯỚC 2: XÁC NHẬN CHUYẾN BAY *@
+        <div id="form-step-2" class="wizard-step">
+            @await Html.PartialAsync("~/Views/Staff/Sales/TicketOrder/Create/_Step2_Confirm.cshtml", Model.FlightConfirm)
+        </div>
+
+        @* BƯỚC 3: THÔNG TIN HÀNH KHÁCH *@
+        <div id="form-step-3" class="wizard-step">
+            @await Html.PartialAsync("~/Views/Staff/Sales/TicketOrder/Create/_Step3_Passengers.cshtml", Model.PassengerInfo)
+        </div>
+
+        @* BƯỚC 4: THANH TOÁN *@
+        <div id="form-step-4" class="wizard-step">
+            @await Html.PartialAsync("~/Views/Staff/Sales/TicketOrder/Create/_Step4_Payment.cshtml",Model.Step4_Checkout)
+        </div>
+
+        @* BƯỚC 5: XÁC NHẬN TỔNG THỂ VÀ XUẤT VÉ *@
+        @* Chỉnh sửa: Đưa vào Partial để code Index ngắn gọn hơn *@
+        <div id="form-step-5" class="wizard-step">
+            @await Html.PartialAsync("~/Views/Staff/Sales/TicketOrder/Create/_Step5_Finalize.cshtml", Model.Step5_FinalResult)
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Thư viện hỗ trợ xuất PDF/Ảnh cho Bước 5 *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script src="~/js/Staff/Sales/TicketOrder.js" asp-append-version="true"></script>
+}

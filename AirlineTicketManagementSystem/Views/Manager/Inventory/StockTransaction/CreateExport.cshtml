@@ -1,0 +1,79 @@
+﻿@using AirlineTicketManagementSystem.ViewModels.Inventory
+@model StockTransactionViewModel.CreateExportReceiptInputModel
+
+@{
+    ViewData["Title"] = "Xuất Kho (Goods Issue)";
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+<link rel="stylesheet" href="~/css/Manager/Inventory/StockTransaction.css" />
+
+<div class="erp-container">
+    <div class="erp-header">
+        <h2 style="color: var(--danger)">Lập Phiếu Xuất Kho Nội Bộ (Goods Issue)</h2>
+    </div>
+
+    <form asp-action="CreateExport" method="post" id="exportForm">
+        @Html.AntiForgeryToken()
+        
+        <div class="erp-card">
+            <div class="erp-filter-bar">
+                <div class="erp-form-group">
+                    <label>Lý Do Xuất Kho</label>
+                    <select asp-for="LyDoXuat" class="erp-select" required>
+                        <option value="Xuất trả hãng bay">Xuất trả hãng bay</option>
+                        <option value="Xuất nội bộ công ty">Xuất nội bộ công ty</option>
+                        <option value="Hủy do lỗi">Hủy do lỗi / Hết hạn</option>
+                    </select>
+                </div>
+                <div class="erp-form-group" style="grid-column: span 2;">
+                    <label>Ghi Chú Chi Tiết</label>
+                    <input asp-for="GhiChu" class="erp-input" placeholder="Giải trình lý do xuất kho..." required />
+                </div>
+            </div>
+        </div>
+
+        <div class="erp-card">
+            <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 15px;">
+                <h4 style="margin:0;">Chi Tiết Xuất (Line Items)</h4>
+                <button type="button" class="btn btn-secondary" id="btnAddRow">+ Thêm dòng</button>
+            </div>
+            
+            <div class="erp-table-wrapper">
+                <table class="erp-table" id="lineItemsTable">
+                    <thead>
+                        <tr>
+                            <th width="40%">Chọn Kho Vé (Mã Kho)</th>
+                            <th width="30%">Số Lượng Xuất</th>
+                            <th width="20%">Trạng Thái Tồn</th>
+                            <th width="10%"></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-right">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy bỏ</a>
+            <button type="submit" class="btn btn-danger" style="margin-left: 10px;">Xác Nhận Xuất Kho</button>
+        </div>
+    </form>
+</div>
+
+<template id="rowTemplate">
+    <tr>
+        <td>
+            <input type="number" name="Items[0].MaKhoVe" class="erp-input select-kho-ve" placeholder="Nhập ID Kho Vé..." required />
+        </td>
+        <td>
+            <input type="number" name="Items[0].SoLuong" class="erp-input input-qty" min="1" value="1" required />
+        </td>
+        <td>
+            <div class="stock-available" style="font-size: 0.85rem;">Nhập ID để check...</div>
+        </td>
+        <td>
+            <button type="button" class="btn btn-secondary btn-remove-row">&times;</button>
+        </td>
+    </tr>
+</template>
+<script src="~/js/Manager/Inventory/StockTransaction.js"></script>

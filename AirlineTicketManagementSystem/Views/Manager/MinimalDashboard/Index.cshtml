@@ -1,0 +1,203 @@
+﻿@using MinimalDashboard.ViewModels
+@model DashboardResponse
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    var activeTab = ViewBag.ActiveTab as string ?? "hr";
+}
+
+
+    <link href="~/css/Manager/MinimalDashboard.css" rel="stylesheet" />
+
+
+@{
+    // Local Function thay thế cho @helper để tránh lỗi trên ASP.NET Core
+    void RenderKPICard(string label, TrendValue trend, string unit)
+    {
+        if (trend == null) return;
+        <div class="kpi-card">
+            <div class="kpi-label">@label</div>
+            <div class="kpi-value-row">
+                <span class="kpi-main-value">@trend.CurrentValue.ToString("N0")<small>@unit</small></span>
+                @if (Model.AppliedFilter.IsCompareEnabled && trend.ChangePercentage != null)
+                {
+                    <span class="kpi-trend @(trend.IsPositive ? "up" : "down")">
+                        @(trend.IsPositive ? "↑" : "↓") @Math.Abs(trend.ChangePercentage.Value)%
+                    </span>
+                }
+            </div>
+            @if (Model.AppliedFilter.IsCompareEnabled && trend.PreviousValue != null)
+            {
+                <div class="kpi-previous">Kỳ trước: @trend.PreviousValue.Value.ToString("N0")</div>
+            }
+        </div>
+    }
+}
+
+<div class="dashboard-wrapper">
+    <header class="dashboard-header">
+        <form id="filterForm" method="get" action="@Url.Action("Index", "MinimalDashboard")" class="filter-container">
+            <input type="hidden" name="activeTab" id="activeTabInput" value="@activeTab" />
+            
+            <div class="filter-group">
+                <input type="date" name="fromDate" value="@Model.AppliedFilter.FromDate.ToString("yyyy-MM-dd")" class="custom-input" />
+                <span class="separator">→</span>
+                <input type="date" name="toDate" value="@Model.AppliedFilter.ToDate.ToString("yyyy-MM-dd")" class="custom-input" />
+            </div>
+
+            <div class="filter-group">
+                <label class="switch-container">
+                    <input type="checkbox" name="isCompare" id="compareToggle" value="true" @(Model.AppliedFilter.IsCompareEnabled ? "checked" : "") onchange="this.form.submit()">
+                    <span class="slider"></span>
+                </label>
+                <span class="switch-label">So sánh</span>
+            </div>
+
+            <button type="submit" class="btn-primary">Áp dụng</button>
+        </form>
+
+        <div class="action-buttons">
+            <button onclick="exportToExcel()" class="btn-outline-green">
+                <i class="fas fa-file-excel"></i> Excel
+            </button>
+            <button onclick="exportToPDF()" class="btn-outline-red">
+                <i class="fas fa-file-pdf"></i> PDF
+            </button>
+        </div>
+    </header>
+
+    <nav class="dashboard-tabs">
+        <button class="tab-item @(activeTab == "hr" ? "active" : "")" onclick="switchTab('hr')">Nhân sự</button>
+        <button class="tab-item @(activeTab == "product" ? "active" : "")" onclick="switchTab('product')">Bán vé</button>
+        <button class="tab-item @(activeTab == "inventory" ? "active" : "")" onclick="switchTab('inventory')">Nhập kho</button>
+        <button class="tab-item @(activeTab == "profit" ? "active" : "")" onclick="switchTab('profit')">Lợi nhuận</button>
+    </nav>
+
+    <section class="kpi-grid">
+        @if (activeTab == "hr" && Model.HRData != null)
+        {
+            RenderKPICard("Tổng Lương", Model.HRData.TotalSalary, "đ");
+            RenderKPICard("Tổng Thưởng", Model.HRData.TotalBonus, "đ");
+            RenderKPICard("Lương TB", Model.HRData.AverageSalary, "đ");
+            RenderKPICard("Nhân sự", Model.HRData.Headcount, "ng");
+        }
+        else if (activeTab == "product" && Model.ProductData != null)
+        {
+            RenderKPICard("Doanh thu", Model.ProductData.TotalRevenue, "đ");
+            RenderKPICard("Vé đã bán", Model.ProductData.TotalSoldQty, "vé");
+        }
+        else if (activeTab == "inventory" && Model.InventoryData != null)
+        {
+            RenderKPICard("Tổng vé nhập", Model.InventoryData.TotalTickets, "vé");
+            RenderKPICard("Chi phí nhập", Model.InventoryData.TotalExportQty, "đ");
+        }
+        else if (activeTab == "profit" && Model.ProfitData != null)
+        {
+            RenderKPICard("Doanh thu", Model.ProfitData.TotalRevenue, "đ");
+            RenderKPICard("Tổng chi phí", Model.ProfitData.TotalCost, "đ");
+            RenderKPICard("Lợi nhuận", Model.ProfitData.TotalProfit, "đ");
+        }
+    </section>
+
+    <section class="content-card" id="reportContent">
+        <div class="card-header">
+            <h3>Chi tiết báo cáo @(activeTab.ToUpper())</h3>
+        </div>
+        <div class="table-container">
+            <table id="mainDataTable">
+                <thead>
+                    @if (activeTab == "hr")
+                    {
+                        <tr>
+                            <th>Nhân viên</th>
+                            <th class="text-right">Lương cơ bản</th>
+                            <th class="text-right">Thưởng</th>
+                            <th class="text-right">Tổng thu nhập</th>
+                        </tr>
+                    }
+                    else if (activeTab == "product")
+                    {
+                        <tr>
+                            <th>Tên Chuyến Bay</th>
+                            <th class="text-center">Số lượng vé</th>
+                            <th class="text-right">Doanh thu</th>
+                        </tr>
+                    }
+                    else if (activeTab == "inventory")
+                    {
+                        <tr>
+                            <th>Mã Phiếu</th>
+                            <th>Sản phẩm/Chuyến bay</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-right">Ngày nhập</th>
+                        </tr>
+                    }
+                    else if (activeTab == "profit")
+                    {
+                        <tr>
+                            <th>Kỳ báo cáo</th>
+                            <th class="text-right color-red">Chi phí</th>
+                            <th class="text-right color-green">Doanh thu</th>
+                            <th class="text-right font-bold">Lợi nhuận</th>
+                        </tr>
+                    }
+                </thead>
+                <tbody>
+                    @if (activeTab == "hr" && Model.HRData?.EmployeeTable != null)
+                    {
+                        foreach (var item in Model.HRData.EmployeeTable)
+                        {
+                            <tr>
+                                <td class="font-bold">@item.EmployeeName</td>
+                                <td class="text-right">@item.Salary.ToString("N0")</td>
+                                <td class="text-right">@item.Bonus.ToString("N0")</td>
+                                <td class="text-right text-blue font-bold">@item.TotalIncome.ToString("N0")</td>
+                            </tr>
+                        }
+                    }
+                    else if (activeTab == "product" && Model.ProductData?.ProductTable != null)
+                    {
+                        foreach (var item in Model.ProductData.ProductTable)
+                        {
+                            <tr>
+                                <td class="font-bold">@item.ProductName</td>
+                                <td class="text-center">@item.SoldQuantity.ToString("N0")</td>
+                                <td class="text-right text-blue font-bold">@item.Revenue.ToString("N0")</td>
+                            </tr>
+                        }
+                    }
+                    else if (activeTab == "inventory" && Model.InventoryData?.TicketTable != null)
+                    {
+                        foreach (var item in Model.InventoryData.TicketTable)
+                        {
+                            <tr>
+                                <td>@item.TicketCode</td>
+                                <td class="font-bold">@item.ProductName</td>
+                                <td class="text-center">@item.Quantity.ToString("N0")</td>
+                                <td class="text-right text-muted">@item.ExportDate.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else if (activeTab == "profit" && Model.ProfitData?.ProfitTable != null)
+                    {
+                        foreach (var item in Model.ProfitData.ProfitTable)
+                        {
+                            <tr>
+                                <td class="font-bold">@item.Period</td>
+                                <td class="text-right color-red">-@item.Cost.ToString("N0")</td>
+                                <td class="text-right color-green">+@item.Revenue.ToString("N0")</td>
+                                <td class="text-right text-blue font-bold">@item.Profit.ToString("N0")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="~/js/Manager/MinimalDashboard.js"></script>
+}

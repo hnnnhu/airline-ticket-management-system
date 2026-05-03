@@ -1,0 +1,131 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.SalaryDashboardViewModel
+
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="~/css/Staff/Profile/Payroll.css" />
+
+<script>
+    window.__INITIAL_PAYROLL_STATE__ = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+</script>
+
+<div class="pr-app-container" id="payroll-app">
+
+    <div id="payroll-skeleton" class="pr-state-wrapper" style="display: none;">
+        <div class="skel-hero skel-shimmer"></div>
+        <div class="pr-bento-grid">
+            <div class="skel-box skel-shimmer pr-col-6"></div>
+            <div class="skel-box skel-shimmer pr-col-6"></div>
+        </div>
+    </div>
+
+    <div id="payroll-error" class="pr-state-wrapper pr-error-state" style="display: none;">
+        <div class="pr-icon-wrapper danger-bg">⚠️</div>
+        <h3>Hệ thống gián đoạn</h3>
+        <p id="error-message">Vui lòng thử lại sau.</p>
+        <button id="btn-retry-payroll" class="pr-btn pr-btn-primary">Thử lại ngay</button>
+    </div>
+
+    <div id="payroll-empty" class="pr-state-wrapper pr-empty-state" style="display: none;">
+        <div class="pr-icon-wrapper neutral-bg">📭</div>
+        <h3>Chưa có dữ liệu</h3>
+        <p>Bảng lương của bạn sẽ xuất hiện tại đây khi được chốt bởi bộ phận kế toán.</p>
+    </div>
+
+    <div id="payroll-content" class="pr-bento-container">
+        
+        <header class="pr-header">
+            <div>
+                <h1 class="pr-title">Báo Cáo Thu Nhập</h1>
+                <p class="pr-subtitle">Dữ liệu được mã hóa và bảo mật cấp doanh nghiệp</p>
+            </div>
+            <div class="pr-filter-group">
+                <select id="month-filter" class="pr-select"></select>
+                <select id="year-filter" class="pr-select"></select>
+            </div>
+        </header>
+
+        <div class="pr-bento-grid">
+            
+            <div class="pr-bento-box pr-box-hero pr-col-8">
+                <div class="pr-hero-content">
+                    <div class="pr-card-header">
+                        <span class="pr-label-light">Thực lãnh (Net Salary)</span>
+                        <span id="val-status" class="pr-badge pr-badge-glass">Đã chốt</span>
+                    </div>
+                    <div class="pr-hero-amount">
+                        <span id="val-net" class="pr-num pr-text-huge">0</span><span class="pr-currency">₫</span>
+                    </div>
+                    <div class="pr-quick-actions">
+                        <button id="btn-download-payslip" class="pr-btn pr-btn-glass-solid" data-id="">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Tải Payslip PDF
+                        </button>
+                        <button id="btn-compare" class="pr-btn pr-btn-glass-outline">
+                            Phân tích & So sánh
+                        </button>
+                    </div>
+                </div>
+                <div class="pr-glow-effect"></div>
+            </div>
+
+            <div class="pr-col-4 pr-summary-stack">
+                <div class="pr-bento-box pr-box-sm">
+                    <div class="pr-card-header">
+                        <div class="pr-icon-sm amber-text"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg></div>
+                        <span class="pr-label">Tổng thu (Gross)</span>
+                    </div>
+                    <span class="pr-amount pr-text-gross pr-num" id="val-gross">0 ₫</span>
+                </div>
+                <div class="pr-bento-box pr-box-sm">
+                    <div class="pr-card-header">
+                        <div class="pr-icon-sm rose-text"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"></path></svg></div>
+                        <span class="pr-label">Khấu trừ</span>
+                    </div>
+                    <span class="pr-amount pr-text-danger pr-num" id="val-deduction">0 ₫</span>
+                </div>
+            </div>
+
+            <div class="pr-bento-box pr-col-7 pr-flex-row">
+                <div class="pr-detail-column">
+                    <h4 class="pr-detail-title">Cơ cấu thu nhập</h4>
+                    <ul class="pr-list-borderless" id="list-earnings"></ul>
+                    
+                    <h4 class="pr-detail-title pr-text-danger" style="margin-top: 24px;">Chi tiết khấu trừ</h4>
+                    <ul class="pr-list-borderless" id="list-deductions"></ul>
+                </div>
+                <div class="pr-chart-container-sm">
+                    <canvas id="breakdownChart"></canvas>
+                </div>
+            </div>
+
+            <div class="pr-bento-box pr-col-5">
+                <h4 class="pr-detail-title">Biến động 6 tháng</h4>
+                <div class="pr-chart-container-md">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="pr-bento-box pr-col-12 pr-box-history">
+                <div class="pr-history-header">
+                    <h4 class="pr-detail-title">Lịch sử chi tiết</h4>
+                    <span class="pr-subtitle">Cuộn ngang để xem các kỳ lương trước</span>
+                </div>
+                <div class="pr-timeline-scroller" id="history-container">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="pr-mobile-sticky">
+        <div class="pr-sticky-flex">
+            <span>Thực lãnh tháng này</span>
+            <strong id="mobile-val-net" class="pr-num pr-text-emerald">0 ₫</strong>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="~/js/Staff/Profile/Payroll.js"></script>

@@ -1,0 +1,316 @@
+﻿@model AirlineTicketManagementSystem.Models.HoaDon
+
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Cập nhật đơn hàng " + Model.MaHoaDon.ToString("D6");
+}
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+        --input-focus: #3B82F6;
+        --text-main: #0F172A;
+        --text-sub: #64748B;
+        --bg-body: #F8FAFC;
+    }
+
+    .edit-container {
+        padding: 40px 20px;
+        background-color: var(--bg-body);
+        min-height: calc(100vh - 60px);
+    }
+
+    .edit-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        padding: 32px;
+        background: white;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .card-body-custom {
+        padding: 32px;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #E2E8F0;
+        }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 8px;
+    }
+
+    .form-input-custom {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid #CBD5E1;
+        font-size: 15px;
+        transition: all 0.2s ease;
+        color: var(--text-main);
+        background-color: #FFFFFF;
+    }
+
+        .form-input-custom:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+    .status-select {
+        background-color: #F8FAFC;
+        font-weight: 600;
+        border-left: 4px solid var(--primary);
+    }
+
+    .footer-actions {
+        padding: 24px 32px;
+        background: #F8FAFC;
+        border-top: 1px solid #F1F5F9;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .btn-save {
+        padding: 12px 32px;
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+
+    .btn-cancel {
+        padding: 12px 24px;
+        background: white;
+        color: var(--text-sub);
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .btn-cancel:hover {
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+    /* Grid layout cho form */
+    .grid-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    @@media (max-width: 768px) {
+        .grid-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="edit-container">
+    <div class="edit-card">
+        <div class="card-header-custom">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; font-size: 26px; color: var(--text-main);">Chỉnh sửa chi tiết</h2>
+                    <p style="margin: 4px 0 0; color: var(--text-sub);">Mã đơn hàng: <strong style="color: var(--primary);">ORD@(Model.MaHoaDon.ToString("D6"))</strong></p>
+                </div>
+                <div class="badge-status">
+                </div>
+            </div>
+        </div>
+
+        <form id="editOrderForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.MaHoaDon" />
+
+            <div class="card-body-custom">
+                <div class="section-title">Thông tin khách hàng</div>
+                <div class="grid-form">
+                    <div class="form-group">
+                        <label class="form-label">Họ đệm</label>
+                        <input type="text" name="Ho" value="@Model.KhachHang?.Ho" class="form-input-custom" placeholder="Ví dụ: Nguyễn Văn" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tên</label>
+                        <input type="text" name="Ten" value="@Model.KhachHang?.Ten" class="form-input-custom" placeholder="Ví dụ: An" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" name="SDT" value="@Model.KhachHang?.SDT" class="form-input-custom" placeholder="Ví dụ: 0909xxxxxx" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Địa chỉ Email</label>
+                        <input type="email" name="Email" value="@Model.KhachHang?.Email" class="form-input-custom" placeholder="Ví dụ: khachhang@gmail.com" />
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top: 24px;">Quản lý trạng thái</div>
+                <div class="form-group">
+                    <label class="form-label">Trạng thái đơn hàng</label>
+                    <select name="newStatus" class="form-input-custom status-select">
+                        <option value="Chờ thanh toán" selected="@(Model.TrangThai == "Chờ thanh toán")">⏳ Chờ thanh toán</option>
+                        <option value="Đã thanh toán" selected="@(Model.TrangThai == "Đã thanh toán")">✅ Đã thanh toán</option>
+                        <option value="Hoàn tất" selected="@(Model.TrangThai == "Hoàn tất")">🏆 Hoàn tất</option>
+                        <option value="Đã hủy" selected="@(Model.TrangThai == "Đã hủy")">❌ Đã hủy đơn</option>
+                    </select>
+                    <p style="font-size: 13px; color: #94A3B8; margin-top: 8px;">
+                        <i class="fas fa-info-circle"></i> Việc chuyển đổi trạng thái sẽ ảnh hưởng trực tiếp đến việc giữ chỗ hoặc giải phóng ghế trong kho vé.
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-actions">
+                <a href="/Staff/OrderManagement/Index" class="btn-cancel">Quay lại</a>
+                <button type="button" onclick="submitEdit()" class="btn-save" id="btnSubmit">
+                    <span id="btnText">LƯU THÔNG TIN</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    async function submitEdit() {
+    const btn = document.getElementById('btnSubmit');
+    const form = document.getElementById('editOrderForm');
+    
+    // 1. Kiểm tra an toàn (Null Safety) trước khi thực thi
+    if (!form || !btn) {
+    console.error("Lỗi giao diện: Không tìm thấy Form hoặc Nút Submit.");
+    return;
+    }
+
+    const formData = new FormData(form);
+    
+    // Lấy ID trực tiếp từ formData sẽ an toàn hơn việc phụ thuộc vào thẻ ID HTML
+    const id = formData.get('id');
+    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+
+    if (!id || !tokenInput) {
+    Swal.fire({
+    icon: 'error',
+    title: 'Dữ liệu không hợp lệ',
+    text: 'Bị thiếu thông tin mã đơn hàng hoặc mã bảo mật (Token).',
+    confirmButtonColor: '#EF4444'
+    });
+    return;
+    }
+
+    const token = tokenInput.value;
+
+    // 2. Lưu lại nội dung gốc của nút và đổi sang trạng thái Loading
+    const originalBtnText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+    try {
+    const res = await fetch(`/Staff/OrderManagement/Edit/${id}`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+    'RequestVerificationToken': token
+    }
+    });
+
+    // 3. Phân tích chi tiết các lỗi HTTP từ Server (Chuẩn nâng cao)
+    if (!res.ok) {
+    let errorMsg = `Mã lỗi Server: ${res.status}. Vui lòng thử lại sau.`;
+    if (res.status === 400) errorMsg = "Dữ liệu gửi lên không hợp lệ (Bad Request).";
+    else if (res.status === 403) errorMsg = "Bạn không có quyền thực hiện thao tác này (Forbidden).";
+    else if (res.status === 404) errorMsg = "Không tìm thấy đường dẫn xử lý (Not Found).";
+    else if (res.status === 500) errorMsg = "Hệ thống máy chủ đang gặp sự cố (Internal Server Error).";
+            
+    throw new Error(errorMsg); // Ném lỗi xuống khối catch bên dưới
+    }
+
+    // 4. Đọc dữ liệu JSON an toàn
+    const result = await res.json();
+
+    if (result.success) {
+    // Nâng cấp SweetAlert2: Có thanh thời gian chạy, tự động chuyển trang
+    Swal.fire({
+    icon: 'success',
+    title: 'Thành công!',
+    text: result.message || 'Cập nhật thông tin thành công.',
+    confirmButtonText: 'Về danh sách',
+    confirmButtonColor: '#2563EB',
+    timer: 2000,
+    timerProgressBar: true
+    }).then(() => {
+    window.location.href = '/Staff/OrderManagement/Index';
+    });
+    } else {
+    Swal.fire({
+    icon: 'error',
+    title: 'Cập nhật thất bại',
+    text: result.message || 'Có lỗi xảy ra trong quá trình xử lý.',
+    confirmButtonText: 'Đóng',
+    confirmButtonColor: '#EF4444'
+    });
+    }
+
+    } catch (e) {
+    // Ghi log chi tiết ra console cho Dev, hiện thông báo thân thiện cho User
+    console.error("Submit Edit Error:", e);
+    Swal.fire({
+    icon: 'error',
+    title: 'Lỗi kết nối',
+    text: e.message || 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng internet.',
+    confirmButtonText: 'Đã hiểu',
+    confirmButtonColor: '#EF4444'
+    });
+    } finally {
+    // 5. Luôn trả lại trạng thái ban đầu cho nút dù thành công hay thất bại
+    btn.disabled = false;
+    btn.innerHTML = originalBtnText;
+    }
+    }
+</script>
+
+<script src="~/js/Staff/Sales/OrderManagement.js"></script>

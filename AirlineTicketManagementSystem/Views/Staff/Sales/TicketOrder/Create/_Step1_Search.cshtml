@@ -1,0 +1,496 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.FlightSearchViewModel
+
+@{
+    var firstSanBay = Model.ListSanBay.FirstOrDefault();
+    var lastSanBay = Model.ListSanBay.LastOrDefault();
+}
+
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+<style>
+    :root {
+        /* Màu typography mới: Giảm contrast, soft hơn */
+        --text-main: #1e293b;
+        --text-sub: #64748b;
+        --text-value: #334155;
+        
+        /* Màu pastel gradient chính */
+        --gradient-btn: linear-gradient(135deg, #60a5fa, #818cf8, #e879f9);
+        --gradient-line: linear-gradient(to right, #60a5fa, #a78bfa);
+        
+        /* Cấu hình Glassmorphism cơ bản */
+        --glass-bg: rgba(255, 255, 255, 0.65);
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-blur: blur(14px);
+    }
+
+    /* 1. APP BACKGROUND (Vibe chính) */
+    .step-wrapper { 
+        font-family: 'Inter', 'Segoe UI', sans-serif; 
+        background: linear-gradient(to right, var(--confirm-bg) 0%, #e2e8f0 20%, var(--confirm-bg) 40%, var(--confirm-bg) 100%);
+        padding: 30px; 
+        min-height: 100vh;
+    }
+
+    /* 2 & 3. CARD STYLE (Glassmorphism áp dụng cho thẻ chứa) */
+    .search-main-grid {
+        background: var(--glass-bg); 
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border-radius: 20px; 
+        padding: 24px; 
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: 1.5fr 40px 1.5fr 1.2fr 0.6fr 0.8fr 1.2fr 60px;
+        align-items: flex-end; 
+        gap: 16px;
+        position: relative; 
+        z-index: 1050;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid var(--glass-border);
+        overflow: visible !important;
+    }
+
+    .field-group { display: flex; flex-direction: column; position: relative; }
+    .field-label { 
+        font-size: 11px; 
+        color: var(--text-sub); 
+        font-weight: 700; 
+        margin-bottom: 8px; 
+        text-transform: uppercase; 
+        letter-spacing: 0.5px; 
+    }
+
+    /* 4 & 8. INPUT FIELD (Soft + Glow Effect) */
+    .input-box-v5, .switch-container {
+        background: rgba(255, 255, 255, 0.4); 
+        border-radius: 12px; 
+        padding: 0 15px; 
+        height: 50px;
+        display: flex; 
+        align-items: center; 
+        gap: 10px; 
+        border: 1px solid rgba(255, 255, 255, 0.3); 
+        transition: all 0.3s ease; 
+        cursor: pointer;
+        color: var(--text-main);
+    }
+    .input-box-v5:focus-within, .switch-container:focus-within { 
+        border: 1px solid rgba(99,102,241,0.6); 
+        background: rgba(255,255,255,0.7);
+        box-shadow: 0 8px 32px rgba(99,102,241,0.2), inset 0 1px 0 rgba(255,255,255,0.5); 
+    }
+    .input-box-v5 i { font-size: 20px; color: #818cf8; }
+    
+    #icon-seat-class { color: var(--text-sub); transition: 0.3s; } 
+
+    .input-clean {
+        border: none !important; 
+        background: transparent !important; 
+        font-size: 14px; 
+        font-weight: 600;
+        color: var(--text-value); 
+        width: 100%; 
+        outline: none !important; 
+        padding: 0;
+    }
+    .input-clean::placeholder { color: #94a3b8; font-weight: 500; }
+    select.input-clean { cursor: pointer; appearance: none; }
+
+    /* Nút Khứ Hồi */
+    .switch-container { justify-content: center; }
+    .custom-switch {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 44px !important;
+        height: 24px !important;
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+        position: relative;
+        cursor: pointer;
+        outline: none;
+        margin: 0 !important;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+    }
+    .custom-switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    .custom-switch:checked { background: var(--gradient-btn); border-color: transparent; }
+    .custom-switch:checked::after { transform: translateX(20px); }
+
+    /* Suggestion Dropdown */
+    .suggestion-container {
+        position: absolute; top: 110%; left: 0; width: 300px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(16px);
+        border-radius: 12px; max-height: 280px; overflow-y: auto; 
+        display: none; z-index: 1000; list-style: none; padding: 8px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); 
+        border: 1px solid var(--glass-border);
+    }
+    .suggestion-container li { 
+        display: flex; align-items: center; padding: 12px; cursor: pointer; 
+        border-radius: 8px; gap: 12px; transition: 0.2s; border-bottom: 1px solid rgba(0,0,0,0.02); font-weight: 500; color: var(--text-value);
+    }
+    .suggestion-container li i { color: #818cf8; font-size: 18px;}
+    .suggestion-container li:hover { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+
+    /* Nút đổi chiều */
+    .btn-swap-v5 { 
+        background: rgba(255, 255, 255, 0.5); color: #818cf8; border: 1px solid rgba(255,255,255,0.6);
+        border-radius: 50%; width: 40px; height: 40px; margin-bottom: 5px; cursor: pointer;
+        transition: 0.3s; display: flex; align-items: center; justify-content: center; font-size: 18px;
+        backdrop-filter: blur(4px);
+    }
+    .btn-swap-v5:hover { transform: rotate(180deg); background: var(--gradient-btn); color: #fff; border: none; }
+
+    /* 5. CTA SEARCH BUTTON */
+    .btn-search-main {
+        background: var(--gradient-btn);
+        color: white; border: none; border-radius: 14px;
+        height: 50px; width: 100%; transition: all 0.3s ease; cursor: pointer; 
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+    }
+    .btn-search-main:hover { 
+        box-shadow: 0 6px 20px rgba(99,102,241,0.5); 
+        transform: translateY(-2px); 
+    }
+
+    /* --- CONTENT LAYOUT --- */
+    .content-layout-wrapper { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+
+    /* 6. FILTER SIDEBAR (Glass soft) */
+    .filter-sidebar-box { 
+        background: rgba(255,255,255,0.5); 
+        backdrop-filter: blur(12px);
+        border-radius: 20px; padding: 24px; height: fit-content; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: sticky; top: 20px; 
+        border: 1px solid var(--glass-border);
+    }
+    
+    .filter-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px; }
+    .btn-clear-filter { font-size: 13px; font-weight: 600; color: #6366f1; cursor: pointer; border: none; background: transparent; padding: 0; transition: 0.2s;}
+    .btn-clear-filter:hover { text-decoration: underline; color: #4f46e5; }
+
+    .filter-section { border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; margin-top: 20px; }
+    .filter-section:first-of-type { border-top: none; padding-top: 0; margin-top: 24px; }
+    
+    .filter-header { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;}
+    .filter-header i { color: #94a3b8; font-size: 18px; }
+
+    .airline-scroll { max-height: 240px; overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 14px; }
+    .airline-scroll::-webkit-scrollbar { width: 5px; }
+    .airline-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+    /* CUSTOM CHECKBOX CHUYÊN NGHIỆP */
+    .custom-check { 
+        display: flex; align-items: center; cursor: pointer; font-size: 14px; 
+        color: var(--text-value); transition: 0.2s; margin: 0; position: relative; padding-left: 30px; font-weight: 500;
+    }
+    .custom-check:hover { color: var(--text-main); }
+    .custom-check input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+    
+    .checkmark { 
+        position: absolute; top: 50%; left: 0; transform: translateY(-50%); 
+        height: 20px; width: 20px; background-color: rgba(255,255,255,0.6); 
+        border: 1.5px solid rgba(0,0,0,0.1); border-radius: 6px; transition: 0.2s; 
+    }
+    .custom-check:hover input ~ .checkmark { border-color: #818cf8; }
+    .custom-check input:checked ~ .checkmark { background: var(--gradient-line); border: none; }
+    
+    .checkmark:after { 
+        content: ""; position: absolute; display: none; 
+        left: 7px; top: 3px; width: 6px; height: 11px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); 
+    }
+    .custom-check input:checked ~ .checkmark:after { display: block; }
+
+    /* CUSTOM RANGE SLIDER */
+    #price-display { 
+        background: rgba(255,255,255,0.6); border: 1px solid var(--glass-border); color: #7c3aed; 
+        padding: 10px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; display: block; margin-bottom: 16px;
+    }
+    
+    .custom-range { width: 100%; height: 6px; background: rgba(0,0,0,0.05); border-radius: 5px; outline: none; appearance: none; margin-top: 8px;}
+    .custom-range::-webkit-slider-thumb { 
+        appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #6366f1; 
+        cursor: pointer; box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4); border: 2.5px solid #fff; transition: 0.2s;
+    }
+    .custom-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+
+    /* 11. GIAO DIỆN THẺ VÉ (Premium, Micro-interaction) */
+    .flight-ticket-card {
+        background: var(--glass-bg); 
+        backdrop-filter: var(--glass-blur);
+        border-radius: 20px; padding: 24px; margin-bottom: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+    }
+    .flight-ticket-card:hover { 
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.12); 
+    }
+
+    .ft-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .ft-airline { font-weight: 700; color: #334155; display: flex; align-items: center; gap: 8px; font-size: 14px;}
+    .ft-duration { color: var(--text-sub); font-size: 13px; display: flex; align-items: center; gap: 4px;}
+
+    .ft-middle { display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; gap: 16px; }
+
+    .ft-location { 
+        font-size: 14px; color: #475569; font-weight: 700; 
+        display: block; margin-top: 8px; word-wrap: break-word; line-height: 1.4; 
+    }
+    
+    .ft-time-box { text-align: left; }
+    .ft-time-box.right { text-align: right; }
+    
+    .ft-time { font-size: 28px; font-weight: 700; color: var(--text-main); margin: 0; display: flex; align-items: baseline; gap: 4px; justify-content: flex-start;}
+    .ft-time-box.right .ft-time { justify-content: flex-end; }
+    .ft-time .am-pm { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;}
+    
+    .ft-date { font-size: 12px; color: #94a3b8; margin-top: 3px; display: block;}
+
+    /* FLIGHT LINE CẢI TIẾN */
+    .ft-timeline { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .ft-line-wrapper { width: 100%; height: 2px; background: var(--gradient-line); position: relative; display: flex; align-items: center; justify-content: space-between; }
+    .ft-dot { width: 8px; height: 8px; border-radius: 50%; background: #6366f1; border: none; box-sizing: content-box; z-index: 2;}
+    .ft-dot.hollow { background: #fff; border: 2px solid #6366f1; width: 6px; height: 6px; }
+    .ft-transfer-badge { 
+        background: rgba(255,255,255,0.7); color: #475569; font-size: 11px; font-weight: 600; 
+        padding: 4px 10px; border-radius: 999px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+        z-index: 3; border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(4px);
+    }
+    .ft-plane-icon { position: absolute; left: 0; top: -15px; color: #6366f1; font-size: 16px; }
+
+    .ft-bottom { margin-top: 20px; padding-top: 15px; border-top: 1px dashed rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: flex-end; }
+    .ft-price-box .status-text { color: #10b981; font-size: 13px; font-weight: 500; margin-bottom: 2px; display: flex; align-items: center; gap: 4px;}
+    .ft-price-box .status-text i { background: rgba(16,185,129,0.15); border-radius: 50%; padding: 4px; }
+    
+    .ft-price { font-size: 24px; font-weight: 700; color: #7c3aed; margin: 0; line-height: 1;}
+    .ft-price-sub { font-size: 13px; color: #64748b; }
+    
+    /* CTA CHỌN VÉ */
+    .btn-select-ticket { 
+        background: var(--gradient-btn); color: #fff; border: none; 
+        padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; 
+        cursor: pointer; transition: all 0.3s ease;
+    }
+    .btn-select-ticket:hover { 
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(99,102,241,0.4); 
+    }
+
+    /* --- EMPTY STATE (Giao diện khi chưa tìm kiếm) --- */
+    .empty-state-wrapper {
+        background: var(--glass-bg);
+        backdrop-filter: var(--glass-blur);
+        border: 2px dashed rgba(99, 102, 241, 0.4); /* Viền đứt nét tone pastel */
+        border-radius: 20px;
+        padding: 60px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 450px;
+        transition: all 0.3s ease;
+    }
+
+    .empty-state-icon-box {
+        width: 80px;
+        height: 80px;
+        background: rgba(99, 102, 241, 0.1); /* Nền xanh tím nhẹ */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+        /* Tạo hiệu ứng vòng lan tỏa (pulse) */
+        box-shadow: 0 0 0 10px rgba(99, 102, 241, 0.05), 
+                    0 0 0 20px rgba(99, 102, 241, 0.02);
+    }
+
+    .empty-state-icon-box i {
+        font-size: 36px;
+        color: #6366f1; /* Đồng bộ primary color pastel */
+        margin-left: -4px; /* Căn chỉnh icon paper-plane cho vào giữa */
+    }
+
+    .empty-state-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 12px;
+    }
+
+    .empty-state-desc {
+        font-size: 14px;
+        color: var(--text-sub);
+        max-width: 400px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .empty-state-desc b {
+        color: var(--text-main);
+        font-weight: 600;
+    }
+</style>
+
+<div class="step-wrapper">
+    <div class="search-main-grid">
+        <div class="field-group">
+            <label class="field-label">Từ</label>
+            <div class="input-box-v5" onclick="toggleSuggest('list-from', true)">
+                <i class='bx bxs-plane-take-off'></i>
+                <input type="text" class="input-clean" id="txt-from" placeholder="Chọn điểm đi" autocomplete="off" oninput="filterSuggest('txt-from', 'list-from')" value="">
+                <input type="hidden" id="val-from" value="">
+                <ul class="suggestion-container shadow-sm" id="list-from">
+                    @foreach (var item in Model.ListSanBay) {
+                        <li onclick="pickLocation('from', '@item.Value', '@item.Text')"><i class='bx bxs-plane-take-off'></i> @item.Text</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:center;">
+            <button class="btn-swap-v5" type="button" onclick="swapLocations()"><i class='bx bx-transfer-alt'></i></button>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Đến</label>
+            <div class="input-box-v5" onclick="toggleSuggest('list-to', true)">
+                <i class='bx bxs-plane-land'></i>
+                <input type="text" class="input-clean" id="txt-to" placeholder="Chọn điểm đến" autocomplete="off" oninput="filterSuggest('txt-to', 'list-to')" value="">
+                <input type="hidden" id="val-to" value="">
+                <ul class="suggestion-container shadow-sm" id="list-to">
+                    @foreach (var item in Model.ListSanBay) {
+                        <li onclick="pickLocation('to', '@item.Value', '@item.Text')"><i class='bx bxs-plane-land'></i> @item.Text</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Ngày đi</label>
+            <div class="input-box-v5">
+                <i class='bx bx-calendar'></i>
+                <input type="date" id="date-departure" class="input-clean" value="@Model.Request.NgayDi.ToString("yyyy-MM-dd")">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label text-center">Khứ hồi</label>
+            <div class="switch-container">
+                <input class="form-check-input custom-switch" type="checkbox" id="is-roundtrip">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Số vé</label>
+            <div class="input-box-v5">
+                <i class='bx bx-user'></i>
+                <input type="number" id="qty-passengers" class="input-clean text-center fw-bold" value="1" min="1" max="9">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Hạng ghế</label>
+            <div class="input-box-v5">
+                <i class='bx bx-chair' id="icon-seat-class"></i>
+                <select id="seat-class" class="input-clean" asp-items="Model.ListHangDichVu" onchange="updateSeatIcon()">
+                    <option value="0">Tất cả</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="button" class="btn-search-main" onclick="searchFlights()">
+            <i class='bx bx-search' style="font-size: 24px;"></i>
+        </button>
+    </div>
+
+    <div class="content-layout-wrapper">
+        <div class="filter-sidebar-box">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="filter-title"><i class='bx bx-filter-alt text-primary'></i> Bộ lọc</h6>
+                <button class="btn-clear-filter" onclick="resetFilters()">Xóa lọc</button>
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-header"><i class='bx bxs-plane-alt'></i> Hãng hàng không</div>
+                <div class="airline-scroll">
+                    @foreach (var airline in Model.ListHangHangKhong) {
+                        <label class="custom-check">
+                            <input type="checkbox" class="airline-check" value="@airline.Value" onchange="searchFlights()">
+                            <span class="checkmark"></span>
+                            <span class="check-label">@airline.Text</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header"><i class='bx bx-money'></i> Giá tối đa</div>
+                <span id="price-display">5.000.000 đ</span>
+                <input type="range" id="price-range" class="custom-range" min="500000" max="15000000" step="100000" value="5000000" oninput="updatePriceLabel(this.value)" onchange="searchFlights()">
+            </div>
+        </div>
+
+        <div id="results-render-area">
+            <div class="empty-state-wrapper">
+                <div class="empty-state-icon-box">
+                    <i class='bx bxs-paper-plane'></i>
+                </div>
+                <h4 class="empty-state-title">Chưa có chuyến bay nào được tìm kiếm</h4>
+                <p class="empty-state-desc">
+                    Vui lòng chọn <b>Điểm đi</b>, <b>Điểm đến</b> và <b>Ngày đi</b> ở thanh công cụ phía trên, sau đó nhấn nút <b>Tìm kiếm</b> để xem danh sách chuyến bay.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Xử lý đổi Icon Hạng Ghế
+    function updateSeatIcon() {
+        const select = document.getElementById('seat-class');
+        const icon = document.getElementById('icon-seat-class');
+        const text = select.options[select.selectedIndex].text.toLowerCase();
+        
+        if(text.includes('nhất') || text.includes('first')) {
+            icon.className = 'bx bxs-crown';
+            icon.style.color = '#F59E0B'; // Vàng gold
+        } else if (text.includes('thương gia') || text.includes('business')) {
+            icon.className = 'bx bxs-briefcase';
+            icon.style.color = '#818cf8'; // Đổi tone xanh cho hợp pastel
+        } else if (text.includes('cao cấp')) {
+            icon.className = 'bx bxs-star';
+            icon.style.color = '#10B981'; // Xanh ngọc
+        } else {
+            icon.className = 'bx bx-chair';
+            icon.style.color = '#64748b'; // Xám dịu
+        }
+    }
+    
+    document.addEventListener("DOMContentLoaded", updateSeatIcon);
+
+    // Reset bộ lọc
+    function resetFilters() {
+        document.querySelectorAll('.airline-check').forEach(cb => cb.checked = false);
+        document.getElementById('price-range').value = 15000000;
+        updatePriceLabel(15000000);
+        searchFlights();
+    }
+</script>

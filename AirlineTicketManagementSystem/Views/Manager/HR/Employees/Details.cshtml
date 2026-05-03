@@ -1,0 +1,102 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.EmployeeTabsVM
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Chi tiết nhân sự";
+    var emp = ViewBag.Employee as AirlineTicketManagementSystem.Models.NhanVien;
+    var avatarUrl = $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(emp.Ho + " " + emp.Ten)}&background=2563EB&color=fff&size=128&bold=true";
+}
+
+<link rel="stylesheet" href="~/css/Manager/HR/Employees.css">
+
+<div class="layout-container">
+    <div class="page-header mb-4">
+        <div>
+            <h1 class="page-title">Hồ Sơ Cán Bộ Nhân Viên</h1>
+            <div class="breadcrumb">
+                <a href="@Url.Action("Index")" class="text-muted text-decoration-none">Nhân sự</a>
+                <i class="fas fa-chevron-right mx-2 text-muted" style="font-size: 10px;"></i>
+                <span class="text-primary fw-medium">ID: #@emp.MaNV</span>
+            </div>
+        </div>
+        <div>
+            <a href="@Url.Action("Edit", new { id = emp.MaNV })" class="btn btn-warning text-white me-2"><i class="fas fa-edit me-1"></i> Chỉnh sửa</a>
+            <a href="@Url.Action("Index")" class="btn btn-outline"><i class="fas fa-arrow-left me-1"></i> Trở về</a>
+        </div>
+    </div>
+
+    <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mb-4 d-flex align-items-center gap-4">
+        <img src="@avatarUrl" alt="Avatar" class="rounded-circle shadow-sm" style="width: 100px; height: 100px; border: 4px solid #F3F4F6;">
+        <div>
+            <h2 class="fw-bold mb-1">@emp.Ho @emp.Ten</h2>
+            <div class="text-muted mb-2 fs-13"><i class="fas fa-briefcase me-1"></i> @(emp.TaiKhoan?.VaiTro?.TenVaiTro ?? "Chưa có chức vụ") | <i class="fas fa-building me-1"></i> Ngày gia nhập: @emp.NgayVaoLam.ToString("dd/MM/yyyy")</div>
+            @if (emp.TrangThai == AirlineTicketManagementSystem.Enums.TrangThaiNhanVien.DangLam) { <span class="badge badge-active">Đang làm việc</span> }
+            else { <span class="badge badge-danger">Đã nghỉ</span> }
+        </div>
+    </div>
+
+    <div class="bg-white rounded shadow-sm border border-gray-200">
+        <div class="d-flex border-bottom px-4 pt-3 bg-gray-50 rounded-top">
+            <button class="btn tab-btn active" onclick="app.switchTab('overview', this)">Tổng quan</button>
+            <button class="btn tab-btn" onclick="app.switchTab('attendance', this)">Chấm công</button>
+            <button class="btn tab-btn" onclick="app.switchTab('leave', this)">Nghỉ phép</button>
+        </div>
+
+        <div class="p-4">
+            <div id="tab-overview" class="tab-pane active">
+                <div class="form-grid">
+                    <div class="p-3 bg-gray-50 rounded">
+                        <label class="text-muted fs-13 d-block mb-1">Email</label>
+                        <div class="fw-bold">@emp.Email</div>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded">
+                        <label class="text-muted fs-13 d-block mb-1">Số điện thoại</label>
+                        <div class="fw-bold">@(string.IsNullOrEmpty(emp.SDT) ? "-" : emp.SDT)</div>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded">
+                        <label class="text-muted fs-13 d-block mb-1">CCCD</label>
+                        <div class="fw-bold">@(string.IsNullOrEmpty(emp.CCCD) ? "-" : emp.CCCD)</div>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded">
+                        <label class="text-muted fs-13 d-block mb-1">Địa chỉ</label>
+                        <div class="fw-bold">@(string.IsNullOrEmpty(emp.DiaChi) ? "-" : emp.DiaChi)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-attendance" class="tab-pane d-none">
+                <h5 class="fw-bold mb-3">Lịch sử chấm công gần đây</h5>
+                <table class="data-table w-100">
+                    <thead><tr><th>Ngày</th><th>Giờ vào</th><th>Gio ra</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach(var c in Model.Attendances.Take(10)) {
+                            <tr><td>@c.NgayLamViec.ToString("dd/MM/yyyy")</td><td>@c.GioVao</td><td>@c.GioRa</td><td>@c.TrangThai</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tab-leave" class="tab-pane d-none">
+                <div class="d-flex gap-3 mb-4">
+                    <div class="p-3 bg-success-soft rounded border border-success" style="flex:1">
+                        <div class="fs-13 text-success fw-bold">Tổng phép năm</div>
+                        <h3 class="m-0 mt-1">@Model.LeaveQuota.SoNgayPhepToiDa</h3>
+                    </div>
+                    <div class="p-3 bg-warning-soft rounded border border-warning" style="flex:1">
+                        <div class="fs-13 text-warning fw-bold">Đã sử dụng</div>
+                        <h3 class="m-0 mt-1">@Model.LeaveQuota.SoNgayDaSuDung</h3>
+                    </div>
+                    <div class="p-3 bg-gray-100 rounded border border-gray-300" style="flex:1">
+                        <div class="fs-13 text-gray-800 fw-bold">Còn lại</div>
+                        <h3 class="m-0 mt-1">@Model.LeaveQuota.SoNgayPhepHienTai</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tab-btn { border-radius: 0; padding: 12px 20px; color: var(--gray-500); border-bottom: 2px solid transparent; font-weight: 600; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: transparent;}
+</style>
+<script src="~/js/Manager/HR/Employees.js"></script>

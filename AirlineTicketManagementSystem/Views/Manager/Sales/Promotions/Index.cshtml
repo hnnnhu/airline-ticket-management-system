@@ -1,0 +1,305 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Promotions.PromotionListPagedViewModel
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Quản lý Khuyến mãi";
+
+    // Logic tính toán KPI cơ bản từ list hiện tại
+    var totalCampaigns = Model.Items.Count();
+    var activeCampaigns = Model.Items.Count(x => x.TrangThai == AirlineTicketManagementSystem.ViewModels.Promotions.PromotionStatus.Active);
+    var expiringCampaigns = Model.Items.Count(x => x.TrangThai == AirlineTicketManagementSystem.ViewModels.Promotions.PromotionStatus.Active && (x.NgayKetThuc - DateTime.Now).TotalDays <= 7);
+    var expiredCampaigns = Model.Items.Count(x => x.TrangThai == AirlineTicketManagementSystem.ViewModels.Promotions.PromotionStatus.Expired);
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/Manager/Sales/Promotions.css" asp-append-version="true">
+
+    <div class="enterprise-wrapper">
+        <header class="page-header">
+            <div class="header-info">
+                <h1 class="page-title">Chương trình khuyến mãi</h1>
+                <p class="page-subtitle">Thiết lập điều kiện, quản lý ngân sách và theo dõi hiệu quả chiến dịch</p>
+            </div>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-card neutral">
+                <div class="kpi-icon"><span class="material-symbols-outlined">campaign</span></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">@totalCampaigns</span>
+                    <span class="kpi-label">Tổng campaign</span>
+                </div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-icon"><span class="material-symbols-outlined">check_circle</span></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">@activeCampaigns</span>
+                    <span class="kpi-label">Đang hoạt động</span>
+                </div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-icon"><span class="material-symbols-outlined">schedule</span></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">@expiringCampaigns</span>
+                    <span class="kpi-label">Sắp hết hạn</span>
+                </div>
+            </div>
+            <div class="kpi-card disabled">
+                <div class="kpi-icon"><span class="material-symbols-outlined">history</span></div>
+                <div class="kpi-data">
+                    <span class="kpi-value">@expiredCampaigns</span>
+                    <span class="kpi-label">Đã hết hạn</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="smart-filter-section">
+            <form id="filterForm" method="GET" action="@Url.Action("Index", "Promotions")">
+                <div class="filter-tier-1">
+                    <div class="input-with-icon search-box">
+                        <span class="material-symbols-outlined icon">search</span>
+                        <input type="text" name="SearchTerm" id="searchInput" class="input-control" placeholder="Tìm kiếm theo tên, mã chương trình..." value="@Model.Filter.SearchTerm" />
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" class="btn btn-outline"><span class="material-symbols-outlined">download</span> Xuất</button>
+                        <button type="button" class="btn btn-primary" onclick="PromoJS.openModal('createModal')">
+                            <span class="material-symbols-outlined">add</span> Tạo khuyến mãi
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-tier-2">
+                    <div class="filter-chip-group">
+                        <div class="filter-chip">
+                            <span class="material-symbols-outlined chip-icon">rule</span>
+                            <select name="Status" class="chip-select" onchange="this.form.submit()">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="Active" selected="@(Model.Filter.Status?.ToString() == "Active")">Đang hoạt động</option>
+                                <option value="Scheduled" selected="@(Model.Filter.Status?.ToString() == "Scheduled")">Sắp diễn ra</option>
+                                <option value="Expired" selected="@(Model.Filter.Status?.ToString() == "Expired")">Đã hết hạn</option>
+                                <option value="Disabled" selected="@(Model.Filter.Status?.ToString() == "Disabled")">Đã tắt</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-chip">
+                            <span class="material-symbols-outlined chip-icon">category</span>
+                            <select name="Type" class="chip-select" onchange="this.form.submit()">
+                                <option value="">Tất cả loại</option>
+                                <option value="DiscountPercent" selected="@(Model.Filter.Type?.ToString() == "DiscountPercent")">% Giảm giá</option>
+                                <option value="DiscountAmount" selected="@(Model.Filter.Type?.ToString() == "DiscountAmount")">Giảm tiền mặt</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-chip date-range-chip">
+                            <span class="material-symbols-outlined chip-icon">calendar_month</span>
+                            <input type="date" name="StartDate" class="chip-date" value="@Model.Filter.StartDate?.ToString("yyyy-MM-dd")" onchange="this.form.submit()" />
+                            <span class="date-separator">→</span>
+                            <input type="date" name="EndDate" class="chip-date" value="@Model.Filter.EndDate?.ToString("yyyy-MM-dd")" onchange="this.form.submit()" />
+                        </div>
+                    </div>
+                
+                    <button type="button" class="btn-text-reset" onclick="window.location.href='@Url.Action("Index", "Promotions")'">
+                        <span class="material-symbols-outlined">restart_alt</span> Reset
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <div id="bulkActionBar" class="bulk-bar">
+            <div class="bulk-info">
+                <span id="countNum" class="bulk-count">0</span>
+                <span class="bulk-text">mục đã chọn</span>
+                <div class="vertical-divider"></div>
+                <button class="btn-bulk btn-bulk-success" onclick="PromoJS.bulkAction('Activate')"><span class="material-symbols-outlined">play_circle</span> Kích hoạt</button>
+                <button class="btn-bulk btn-bulk-warning" onclick="PromoJS.bulkAction('Disable')"><span class="material-symbols-outlined">pause_circle</span> Tạm dừng</button>
+                <button class="btn-bulk btn-bulk-danger" onclick="PromoJS.bulkAction('Delete')"><span class="material-symbols-outlined">delete</span> Xóa</button>
+            </div>
+            <button class="btn-icon-only" onclick="PromoJS.clearSelection()" title="Bỏ chọn"><span class="material-symbols-outlined">close</span></button>
+        </div>
+
+        <section class="table-card">
+            @if (Model.Items == null || !Model.Items.Any())
+            {
+                <div class="empty-state">
+                    <span class="material-symbols-outlined empty-icon">inventory_2</span>
+                    <p class="empty-text">Chưa có chương trình khuyến mãi nào được tìm thấy.</p>
+                    <button class="btn btn-primary mt-3" onclick="PromoJS.openModal('createModal')">Tạo chiến dịch đầu tiên</button>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="data-grid-pro" id="promoTable">
+                        <thead>
+                            <tr>
+                                <th class="col-checkbox"><input type="checkbox" class="check-box" id="selectAll" onchange="PromoJS.toggleSelectAll(this)" /></th>
+                                <th class="sortable" onclick="PromoJS.sort('Name')">Chiến dịch <span class="material-symbols-outlined sort-icon">swap_vert</span></th>
+                                <th>Phân loại</th>
+                                <th>Giá trị</th>
+                                <th class="sortable" onclick="PromoJS.sort('StartDate')">Thời hạn <span class="material-symbols-outlined sort-icon">swap_vert</span></th>
+                                <th>Tiến độ sử dụng</th>
+                                <th class="sortable center-text" onclick="PromoJS.sort('Status')">Trạng thái <span class="material-symbols-outlined sort-icon">swap_vert</span></th>
+                                <th class="right-text">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr data-id="@item.MaKM">
+                                    <td class="col-checkbox"><input type="checkbox" class="check-box row-checkbox" value="@item.MaKM" onchange="PromoJS.updateBulkBar()" /></td>
+                                    <td>
+                                        <div class="cell-title">@item.Ten</div>
+                                        <div class="cell-subtitle">ID: @item.Code</div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var typeText = item.Type.ToString() switch { "DiscountPercent" => "% Giảm giá", "DiscountAmount" => "Tiền mặt", "Voucher" => "Mã Voucher", _ => "Gói Combo" };
+                                        }
+                                        <span class="badge-soft badge-@item.Type.ToString().ToLower()">@typeText</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var valueClass = item.Type.ToString() == "DiscountPercent" ? "value-positive" : "value-neutral";
+                                        }
+                                        <span class="cell-highlight @valueClass">@item.GiaTriDisplay</span>
+                                    </td>
+                                    <td>
+                                        <div class="cell-date"><span class="material-symbols-outlined icon-micro">calendar_today</span> @item.NgayBatDau.ToString("dd/MM/yyyy") - @item.NgayKetThuc.ToString("dd/MM/yyyy")</div>
+                                    </td>
+                                    <td class="progress-cell">
+                                        @{
+                                            double percent = item.TongGioiHan.HasValue && item.TongGioiHan.Value > 0 ? ((double)item.SoLanDaSuDung / item.TongGioiHan.Value) * 100 : 0;
+                                            if (percent > 100) percent = 100;
+                                        
+                                            string progressColor = "bg-primary";
+                                            if (percent < 50) progressColor = "bg-success";
+                                            else if (percent >= 80) progressColor = "bg-warning";
+                                        }
+                                        <div class="progress-info">
+                                            <span class="progress-text">@item.SoLanDaSuDung / @(item.TongGioiHan?.ToString() ?? "∞")</span>
+                                            <span class="progress-percent">@Math.Round(percent)%</span>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill @progressColor" style="width: @percent%;"></div>
+                                        </div>
+                                    </td>
+                                    <td class="center-text">
+                                        @{
+                                            var statusText = item.TrangThai.ToString() switch { "Active" => "Đang hoạt động", "Scheduled" => "Sắp chạy", "Expired" => "Đã hết hạn", "Disabled" => "Tạm dừng", _ => item.TrangThai.ToString() };
+                                        }
+                                        <span class="badge-pill pill-@item.TrangThai.ToString().ToLower()" id="status-badge-@item.MaKM">@statusText</span>
+                                    </td>
+                                    <td class="right-text">
+                                        <div class="action-menu">
+                                            <div class="dropdown-container">
+                                                <button class="btn-action-trigger" title="Thao tác"><span class="material-symbols-outlined">more_vert</span></button>
+                                                <div class="dropdown-list">
+                                                    <a href="#" onclick="PromoJS.viewDetail(@item.MaKM)"><span class="material-symbols-outlined">visibility</span> Xem chi tiết</a>
+                                                    <a href="@Url.Action("Edit", new { id = item.MaKM })"><span class="material-symbols-outlined">edit</span> Sửa chiến dịch</a>
+                                                    <a href="#" onclick="PromoJS.toggleStatus(@item.MaKM, '@item.TrangThai')"><span class="material-symbols-outlined">pause_circle</span> Tạm dừng</a>
+                                                    <div class="dropdown-divider"></div>
+                                                    <a href="#" class="text-danger" onclick="PromoJS.deleteSingle(@item.MaKM)"><span class="material-symbols-outlined">delete</span> Xóa</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container">
+                    <span class="pagination-info">Hiển thị Trang @Model.Filter.PageIndex / @Model.TotalPages (Tổng số: @Model.TotalRecords bản ghi)</span>
+                </div>
+            }
+        </section>
+    </div>
+
+    <div id="createModal" class="custom-modal">
+        <div class="modal-backdrop" onclick="PromoJS.closeModal('createModal')"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title"><span class="material-symbols-outlined">campaign</span> Tạo chương trình khuyến mãi</h2>
+                <button class="btn-close" onclick="PromoJS.closeModal('createModal')"><span class="material-symbols-outlined">close</span></button>
+            </div>
+        
+            <form id="mutateForm" action="@Url.Action("Create", "Promotions")" method="POST" onsubmit="return PromoJS.validateForm()">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-section">
+                        <div class="section-title">1. Thông tin cơ bản</div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="input-label">Tên chương trình <span class="required">*</span></label>
+                                <input type="text" name="Ten" id="Ten" class="input-control" placeholder="Nhập tên chiến dịch..." required />
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Mã chương trình (Code)</label>
+                                <input type="text" name="Code" class="input-control" placeholder="Bỏ trống hệ thống sẽ tự sinh" />
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="input-label">Mô tả nội dung</label>
+                                <textarea name="MoTa" rows="2" class="input-control" placeholder="Mô tả chi tiết điều kiện áp dụng..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-title">2. Cấu hình giá trị & Thời gian</div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="input-label">Loại khuyến mãi <span class="required">*</span></label>
+                                <select name="LoaiKhuyenMai" id="LoaiKhuyenMai" class="input-control" required>
+                                    <option value="DiscountPercent">% Giảm giá</option>
+                                    <option value="DiscountAmount">Giảm tiền mặt cố định</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Mức giảm <span class="required">*</span></label>
+                                <input type="number" step="0.1" name="PhanTramGiam" id="GiaTri" class="input-control" placeholder="Nhập số..." required />
+                                <span id="valueError" class="error-msg">Giá trị phần trăm không được vượt quá 100%</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Ngày bắt đầu <span class="required">*</span></label>
+                                <input type="date" name="NgayBatDau" id="NgayBatDau" class="input-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Ngày kết thúc <span class="required">*</span></label>
+                                <input type="date" name="NgayKetThuc" id="NgayKetThuc" class="input-control" value="@DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd")" required />
+                                <span id="dateError" class="error-msg">Ngày kết thúc phải sau ngày bắt đầu</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-title">3. Giới hạn ngân sách</div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="input-label">Tổng số lượt sử dụng tối đa</label>
+                                <input type="number" name="TongGioiHan" class="input-control" placeholder="VD: 1000 (Để trống nếu ko giới hạn)" />
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Số lượt tối đa / Khách hàng</label>
+                                <input type="number" name="SoLuotTrenUser" class="input-control" placeholder="VD: 1" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-text-reset" onclick="PromoJS.closeModal('createModal')">Hủy bỏ</button>
+                    <div class="footer-right">
+                        <button type="submit" name="actionType" value="save" class="btn btn-outline">Lưu nháp</button>
+                        <button type="submit" name="actionType" value="save_activate" class="btn btn-primary">
+                            <span class="material-symbols-outlined" style="font-size: 18px; color: white;">rocket_launch</span> Kích hoạt ngay
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="~/js/Manager/Sales/Promotions.js"></script>
+    }

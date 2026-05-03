@@ -1,0 +1,142 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Enterprise.EnterpriseCustomerDashboardVM
+
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+    ViewData["Title"] = "Bảng điều khiển Khách hàng Doanh nghiệp";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="/css/Manager/CRM/EnterpriseCustomer.css">
+
+<div class="ec-dashboard">
+    <header class="ec-header">
+        <div class="ec-header-title">
+            <i class="fas fa-chart-pie text-primary"></i> Tổng quan Khách hàng Doanh nghiệp
+        </div>
+        <div class="ec-filter-bar">
+            <span class="ec-filter-label"><i class="far fa-calendar-alt"></i> Chu kỳ:</span>
+            <input type="date" id="filter-start" class="ec-input">
+            <span>-</span>
+            <input type="date" id="filter-end" class="ec-input">
+            <button class="ec-btn ec-btn-primary" onclick="loadDashboardOverview()">
+                <i class="fas fa-sync-alt"></i> Phân tích dữ liệu
+            </button>
+        </div>
+    </header>
+
+    <main class="ec-main-content">
+        <section class="ec-section">
+            <h3 class="ec-section-title">I. Chỉ số Hiệu quả Trọng yếu (KPI)</h3>
+            <div class="ec-grid-kpi" id="kpi-container">
+            </div>
+        </section>
+
+        <section class="ec-section ec-grid-2">
+            <div class="ec-card">
+                <div class="ec-card-header">
+                    <h4>Sức khỏe Khách hàng & Tăng trưởng</h4>
+                </div>
+                <div class="ec-card-body" style="height: 320px;">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+            <div class="ec-card ec-bg-gradient">
+                <div class="ec-card-body ec-pipeline-container" id="pipeline-container">
+                </div>
+                <i class="fas fa-filter ec-bg-icon"></i>
+            </div>
+        </section>
+
+        <section class="ec-section">
+            <div class="ec-flex-between">
+                <h3 class="ec-section-title"><i class="fas fa-medal text-warning"></i> Hệ thống Hạng Khách hàng</h3>
+                <button class="ec-btn ec-btn-dark" onclick="openTierModal()">
+                    <i class="fas fa-plus"></i> Thiết lập hạng mới
+                </button>
+            </div>
+            <div class="ec-grid-4" id="tier-container">
+            </div>
+        </section>
+
+        <section class="ec-section">
+            <div class="ec-card">
+                <div class="ec-card-header ec-flex-between">
+                    <h4>Danh sách Khách hàng tác nghiệp</h4>
+                    <div class="ec-search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-customer" placeholder="Tìm tên, email..." onkeyup="if(event.key === 'Enter') loadCustomerTable(1)">
+                    </div>
+                </div>
+                <div class="ec-table-responsive">
+                    <table class="ec-table">
+                        <thead>
+                            <tr>
+                                <th>Thông tin Khách hàng</th>
+                                <th>Hạng</th>
+                                <th>Giá trị (CLV)</th>
+                                <th>Giao dịch cuối</th>
+                                <th>Mức tương tác</th>
+                                <th>Trạng thái Rủi ro</th>
+                                <th style="text-align: right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customer-table-body">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ec-pagination-container">
+                    <span class="ec-text-muted" id="pagination-info">Đang tải...</span>
+                    <div class="ec-pagination" id="table-pagination">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="ec-overlay" id="panelOverlay" onclick="closeCustomer360()"></div>
+    <div class="ec-offcanvas" id="customer360Panel">
+        <div class="ec-offcanvas-header">
+            <h3 id="c360-name">Chi tiết Khách hàng 360°</h3>
+            <button class="ec-close-btn" onclick="closeCustomer360()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ec-offcanvas-body custom-scrollbar" id="c360-body">
+        </div>
+    </div>
+
+    <div class="ec-modal-overlay" id="tierModalOverlay">
+        <div class="ec-modal">
+            <div class="ec-modal-header">
+                <h4 id="tierModalTitle">Cập nhật hạng</h4>
+                <button class="ec-close-btn" onclick="closeTierModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ec-modal-body">
+                <form id="tierForm">
+                    <input type="hidden" id="tier-id">
+                    <div class="ec-form-group">
+                        <label>Tên hạng (Ví dụ: Kim Cương)</label>
+                        <input type="text" id="tier-name" class="ec-input w-100" required>
+                    </div>
+                    <div class="ec-form-group">
+                        <label>Điểm xét hạng tối thiểu</label>
+                        <input type="number" id="tier-points" class="ec-input w-100" required>
+                    </div>
+                    <div class="ec-form-group">
+                        <label>Trạng thái</label>
+                        <select id="tier-status" class="ec-input w-100">
+                            <option value="Hoạt động">Hoạt động</option>
+                            <option value="Ngừng hoạt động">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                    <button type="button" class="ec-btn ec-btn-primary w-100 ec-mt-3" onclick="saveTier()">
+                        Lưu thiết lập
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/Manager/CRM/EnterpriseCustomer.js"></script>

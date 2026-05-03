@@ -1,0 +1,100 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.AdminSystemViewModel
+@{
+    Layout = "~/Views/Admin/Shared/AdminLayout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin/HeThong.css">
+
+    <div class="system-container">
+        <div class="system-header">
+            <div class="header-titles">
+                <h1><i class="fa-solid fa-microchip"></i> Quản trị hệ thống</h1>
+                <p>Giám sát hoạt động nghiệp vụ và an ninh dữ liệu thời gian thực</p>
+            </div>
+            <div class="header-tools">
+                <span class="last-update">Cập nhật: @DateTime.Now.ToString("HH:mm:ss")</span>
+                <button class="btn-refresh" onclick="location.reload()"><i class="fa-solid fa-sync"></i> Làm mới</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card purple">
+                <div class="kpi-body">
+                    <span class="kpi-label">Tổng tài khoản</span>
+                    <h2>@Model.TongSoTaiKhoan</h2>
+                    <span class="sub">@Model.TaiKhoanDangHoatDong trực tuyến</span>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-body">
+                    <span class="kpi-label">Nhân sự mới (Tháng)</span>
+                    <h2>+@Model.NhanVienMoiTrongThang</h2>
+                    <span class="sub">Tăng trưởng tháng này</span>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-user-plus"></i></div>
+            </div>
+            <div class="kpi-card orange">
+                <div class="kpi-body">
+                    <span class="kpi-label">Doanh thu hệ thống</span>
+                    <h2>@Model.DoanhThuHeThong.ToString("N0") <small>đ</small></h2>
+                    <span class="sub">Tổng giá trị hóa đơn</span>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+        </div>
+
+        <div class="main-content-grid">
+            <div class="glass-panel activity-section">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-timeline"></i> Hoạt động gần đây</h3>
+                    <select class="filter-select" onchange="filterActivity(this.value)">
+                        <option value="">Tất cả Module</option>
+                        @foreach (var m in Model.DanhSachModules)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                </div>
+                <div class="timeline">
+                    @foreach (var act in Model.DanhSachHoatDong)
+                    {
+                        <div class="timeline-item @act.MucDo" data-module="@act.Module">
+                            <div class="dot"></div>
+                            <div class="content">
+                                <div class="meta">
+                                    <span class="module-tag">@act.Module</span> •
+                                    <span class="time">@act.ThoiGian.ToString("HH:mm")</span> •
+                                    <strong>@act.NguoiThucHien</strong>
+                                </div>
+                                <div class="action-title"><strong>@act.HanhDong</strong></div>
+                                <p class="detail">@act.NoiDung</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="glass-panel audit-section">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-shield-check"></i> Nhật ký truy cập</h3>
+                </div>
+                <div class="audit-list">
+                    @foreach (var log in Model.NhatKyTruyCap)
+                    {
+                        <div class="audit-item">
+                            <div class="user-avatar">@log.Username.Substring(0,1).ToUpper()</div>
+                            <div class="audit-info">
+                                <div class="user-row">
+                                    <strong>@log.Username</strong>
+                                    <span class="status @(log.TrangThai == "Thành công" ? "success" : "fail")">@log.TrangThai</span>
+                                </div>
+                                <div class="device">@log.IPAddress • @log.ThoiGianVao.ToString("dd/MM HH:mm")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/Admin/HeThong/HeThong.js"></script>

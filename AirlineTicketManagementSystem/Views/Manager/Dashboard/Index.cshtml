@@ -1,0 +1,226 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.HR.ManagerDashboardVM
+
+@{
+    Layout = "~/Views/Manager/Shared/LayoutManager.cshtml";
+}
+<link rel="stylesheet" href="~/css/Manager/Dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <div class="dashboard-container">
+    
+        <div class="section-alert">
+            <h3 class="row-title"><i class='bx bx-error-circle'></i> CẢNH BÁO VẬN HÀNH</h3>
+            <div class="dash-grid grid-4">
+                <div class="dash-card action-card theme-pink">
+                    <div class="card-info">
+                        <span class="card-label">Booking chờ xác nhận</span>
+                        <h2 class="card-value">@Model.ActionRequired.PendingOrdersCount</h2>
+                    </div>
+                    <a href="/Order/Pending" class="btn-action">Xử lý ngay</a>
+                </div>
+            
+                <div class="dash-card action-card theme-purple">
+                    <div class="card-info">
+                        <span class="card-label">Yêu cầu nhân sự</span>
+                        <h2 class="card-value">@Model.ActionRequired.PendingLeavesCount</h2>
+                    </div>
+                    <a href="/HR/Leaves" class="btn-action">Duyệt ngay</a>
+                </div>
+            
+                <div class="dash-card action-card theme-blue">
+                    <div class="card-info">
+                        <span class="card-label">Duyệt lệnh nhập vé</span>
+                        <h2 class="card-value">@Model.ActionRequired.PendingInventoryReceipts</h2>
+                    </div>
+                    <a href="/Inventory/Receipts" class="btn-action">Kiểm tra</a>
+                </div>
+            
+                <div class="dash-card action-card theme-green">
+                    <div class="card-info">
+                        <span class="card-label">Chuyến bay sắp kín chỗ</span>
+                        <h2 class="card-value">@Model.ActionRequired.LowStockTicketsCount</h2>
+                    </div>
+                    <a href="/Inventory/LowStock" class="btn-action">Bổ sung</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-kpi mt-32">
+            <h3 class="row-title"><i class='bx bx-line-chart'></i> HIỆU SUẤT KINH DOANH</h3>
+        
+            <div class="dash-grid grid-hero">
+            
+                <div class="dash-card kpi-card hero-kpi-card span-2">
+                    <div class="kpi-header">
+                        <span class="kpi-title-hero">DOANH THU THỰC TẾ (TRONG NGÀY)</span>
+                        <span class="badge @(Model.KpiOverview.DailyRevenue.IsPositiveGrowth ? "badge-up" : "badge-down") badge-lg">
+                            <i class='bx @(Model.KpiOverview.DailyRevenue.IsPositiveGrowth ? "bx-trending-up" : "bx-trending-down")'></i>
+                            @Math.Abs(Model.KpiOverview.DailyRevenue.PercentageChange)%
+                        </span>
+                    </div>
+                
+                    <h1 class="hero-value text-primary">
+                        @(Model.KpiOverview.DailyRevenue.CurrentValue == 0 ? "0" : Model.KpiOverview.DailyRevenue.CurrentValue.ToString("N0"))
+                        <span class="unit-hero">VNĐ</span>
+                    </h1>
+                
+                    <div class="insight-box mt-24">
+                        <div class="insight-icon"><i class='bx bxs-bulb'></i></div>
+                        <div class="insight-text">
+                            <strong>Insight:</strong> Doanh thu hôm nay có xu hướng tốt. Tuy nhiên, đang có <span class="text-danger font-bold">@Model.ActionRequired.PendingOrdersCount booking</span> chờ xác nhận có thể ảnh hưởng đến dòng tiền.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-card kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Lũy kế tháng</span>
+                        <i class='bx bxs-chart kpi-icon icon-blue'></i>
+                    </div>
+                    <h3 class="kpi-value">@Model.KpiOverview.MonthlyRevenue.CurrentValue.ToString("N0") <span class="unit">VNĐ</span></h3>
+                    <div class="kpi-compare">
+                        <span class="badge @(Model.KpiOverview.MonthlyRevenue.IsPositiveGrowth ? "badge-up" : "badge-down")">
+                            @Math.Abs(Model.KpiOverview.MonthlyRevenue.PercentageChange)%
+                        </span>
+                        <span class="compare-text">vs Tháng trước</span>
+                    </div>
+                </div>
+
+                <div class="dash-card kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Sản lượng vé xuất</span>
+                        <i class='bx bxs-receipt kpi-icon icon-indigo'></i>
+                    </div>
+                    <h3 class="kpi-value">@Model.KpiOverview.TicketsSold.CurrentValue.ToString("N0") <span class="unit">vé</span></h3>
+                    <div class="kpi-compare">
+                        <span class="badge @(Model.KpiOverview.TicketsSold.IsPositiveGrowth ? "badge-up" : "badge-down")">
+                            @Math.Abs(Model.KpiOverview.TicketsSold.PercentageChange)%
+                        </span>
+                        <span class="compare-text">vs Tháng trước</span>
+                    </div>
+                </div>
+
+                <div class="dash-card kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Biên lợi nhuận gộp</span>
+                        <i class='bx bxs-diamond kpi-icon icon-neutral'></i>
+                    </div>
+                    <h3 class="kpi-value">@Model.KpiOverview.Profit.CurrentValue.ToString("N0") <span class="unit">VNĐ</span></h3>
+                    <div class="kpi-compare">
+                        <span class="badge @(Model.KpiOverview.Profit.IsPositiveGrowth ? "badge-up" : "badge-down")">
+                            @Math.Abs(Model.KpiOverview.Profit.PercentageChange)%
+                        </span>
+                        <span class="compare-text">vs Tháng trước</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-charts mt-32">
+            <h3 class="row-title"><i class='bx bx-pie-chart-alt-2'></i> PHÂN TÍCH & THỐNG KÊ</h3>
+            <div class="dash-grid grid-3">
+                <div class="dash-card chart-card span-2">
+                    <div class="chart-header-ui">
+                        <h4 class="chart-title">Doanh thu 7 ngày qua</h4>
+                        <span class="chart-subtitle">Xu hướng dòng tiền</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueLineChart"></canvas>
+                    </div>
+                </div>
+            
+                <div class="dash-card chart-card">
+                    <div class="chart-header-ui">
+                        <h4 class="chart-title">Trạng thái đơn hàng</h4>
+                        <span class="chart-subtitle">Tỉ lệ phê duyệt</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="orderStatusBubble"></canvas>
+                    </div>
+                    <div class="custom-chart-legend" id="orderStatusLegend"></div>
+                </div>
+            
+                <div class="dash-card chart-card span-3">
+                    <div class="chart-header-ui">
+                        <h4 class="chart-title">Doanh thu theo Hãng Hàng Không</h4>
+                        <span class="chart-subtitle">Top performance</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="airlineBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-grid grid-2-1 mt-32">
+            <div class="left-col">
+                <h3 class="row-title"><i class='bx bx-buildings'></i> QUẢN TRỊ NGUỒN LỰC</h3>
+                <div class="dash-grid grid-3 mb-24">
+                    <div class="dash-card ops-card">
+                        <h5><i class='bx bx-id-card'></i> Quản trị Nhân sự</h5>
+                        <ul>
+                            <li><span class="ops-label">Tổng NV:</span> <strong class="text-main">@Model.Operations.Hr.TotalEmployees</strong></li>
+                            <li><span class="ops-label">Đang làm:</span> <strong class="text-success">@Model.Operations.Hr.WorkingToday</strong></li>
+                            <li><span class="ops-label">Nghỉ phép:</span> <strong class="text-danger">@Model.Operations.Hr.OffToday</strong></li>
+                            <li><span class="ops-label">Đi muộn:</span> <strong class="text-warning">@Model.Operations.Hr.LateToday</strong></li>
+                        </ul>
+                    </div>
+                    <div class="dash-card ops-card">
+                        <h5><i class='bx bx-package'></i> Quản lý Chỗ/Kho</h5>
+                        <ul>
+                            <li><span class="ops-label">Tổng tồn:</span> <strong class="text-main">@Model.Operations.Inventory.TotalTicketsInStock</strong></li>
+                            <li><span class="ops-label">Sắp hết:</span> <strong class="text-danger">@Model.Operations.Inventory.TicketsNearEmpty</strong></li>
+                        </ul>
+                    </div>
+                    <div class="dash-card ops-card">
+                        <h5><i class='bx bx-group'></i> Khách hàng (CRM)</h5>
+                        <ul>
+                            <li><span class="ops-label">Khách mới:</span> <strong class="text-success">+@Model.Operations.Crm.NewCustomersThisMonth</strong></li>
+                            <li><span class="ops-label">Tiềm năng:</span> <strong class="text-main">@Model.Operations.Crm.PotentialCustomers</strong></li>
+                            <li><span class="ops-label">Khách VIP:</span> <strong class="text-primary">@Model.Operations.Crm.VipCustomers</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="row-title"><i class='bx bx-list-ul'></i> NHẬT KÝ HỆ THỐNG</h3>
+                <div class="dash-card log-card">
+                    <ul class="activity-list">
+                        @foreach (var item in Model.ActivityData.RecentActivities)
+                        {
+                            <li>
+                                <span class="log-dot" style="background-color: @item.ModuleColor"></span>
+                                <div class="log-content">
+                                    <p>@item.ActionDescription</p>
+                                    <small>@item.TimeAgo</small>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="right-col sticky-col">
+                <h3 class="row-title"><i class='bx bx-slider-alt'></i> TRUY CẬP NHANH</h3>
+                <div class="dash-card quick-action-card">
+                    <div class="action-grid">
+                        @foreach (var action in Model.ActivityData.AllowedQuickActions)
+                        {
+                            <button class="btn-quick">
+                                <i class='bx bx-plus-circle'></i>
+                                <span>@action</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.chartData = {
+        revenueLine: @Html.Raw(Json.Serialize(Model.Charts.RevenueLineChart)),
+        orderStatus: @Html.Raw(Json.Serialize(Model.Charts.OrderStatusDonut)), // Vẫn nhận Data từ Backend bình thường
+        airlineBar: @Html.Raw(Json.Serialize(Model.Charts.RevenueByAirlineBar))
+        };
+    </script>
+    <script src="~/js/Manager/Dashboard.js"></script>

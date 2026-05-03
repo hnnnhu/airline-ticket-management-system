@@ -1,0 +1,168 @@
+﻿@model AirlineTicketManagementSystem.ViewModels.Staff.PagedResult<AirlineTicketManagementSystem.ViewModels.Staff.OrderCardViewModel>
+
+@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    var searchRequest = ViewBag.SearchRequest as AirlineTicketManagementSystem.ViewModels.Staff.OrderSearchRequest;
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="~/css/Staff/Sales/OrderManagement.css" />
+
+<div class="om-dashboard">
+    <div class="om-header">
+        <div class="om-header-left">
+            <h1 class="om-title">Danh sách đơn hàng</h1>
+            <p class="om-subtitle">Quản lý, theo dõi và xử lý tất cả đơn đặt vé</p>
+        </div>
+        <div class="om-header-right">
+            <button type="button" class="om-btn om-btn-outline" onclick="exportExcel()">
+                <i class="fa-solid fa-file-export icon"></i> Xuất Excel
+            </button>
+            <a href="/Staff/TicketOrder/Create" class="om-btn om-btn-gradient sticky-cta">
+                <i class="fa-solid fa-plus icon"></i> Tạo đơn đặt vé
+            </a>
+        </div>
+    </div>
+
+    <form method="GET" action="/Staff/OrderManagement/Index" class="om-toolbar" id="searchForm">
+        <input type="hidden" name="PageIndex" id="pageIndexInput" value="@Model.PageIndex" />
+
+        <div class="om-search">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" name="Keyword" value="@searchRequest?.Keyword" id="searchInput" placeholder="Tìm mã đơn (ORD...), SĐT, Email..." />
+        </div>
+        
+        <div class="om-filters">
+            <select name="Status" id="statusFilter" class="om-select" onchange="resetPageAndSubmit()">
+                <option value="">Tất cả trạng thái</option>
+                @if (ViewBag.Statuses != null)
+                {
+                    foreach (var status in ViewBag.Statuses as List<string>)
+                    {
+                        <option value="@status" selected="@(searchRequest?.Status == status ? "selected" : null)">@status</option>
+                    }
+                }
+            </select>
+            
+            <select name="AirlineCode" id="airlineFilter" class="om-select" onchange="resetPageAndSubmit()">
+                <option value="">Tất cả hãng bay</option>
+                @if (ViewBag.Airlines != null)
+                {
+                    foreach (var airline in ViewBag.Airlines as List<string>)
+                    {
+                        <option value="@airline" selected="@(searchRequest?.AirlineCode == airline ? "selected" : null)">@airline</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="om-sort">
+            <select name="SortBy" id="sortSelect" class="om-select" onchange="resetPageAndSubmit()">
+                <option value="Newest" selected="@(searchRequest?.SortBy == "Newest" ? "selected" : null)">Mới nhất</option>
+                <option value="PriceDesc" selected="@(searchRequest?.SortBy == "PriceDesc" ? "selected" : null)">Giá cao → thấp</option>
+                <option value="PriceAsc" selected="@(searchRequest?.SortBy == "PriceAsc" ? "selected" : null)">Giá thấp → cao</option>
+            </select>
+        </div>
+        <button type="submit" style="display:none;"></button>
+    </form>
+
+    <div class="om-grid" id="orderGrid">
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <div class="om-empty-state">
+                <span style="font-size: 48px; margin-bottom: 16px; display: block; color: #CBD5E1;">
+                    <i class="fa-solid fa-box-open"></i>
+                </span>
+                <p>Không tìm thấy đơn hàng nào phù hợp</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model.Items)
+            {
+                <div class="om-card status-@item.StatusColorCode" onclick="openDrawer(@item.OrderId)">
+                    <div class="card-header">
+                        <div class="order-code">@item.OrderCode</div>
+                        <div class="badge @item.StatusColorCode">@item.Status</div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="flight-info">
+                            <div class="route">
+                                @item.DepartureIATA
+                                <span class="route-icon"><i class="fa-solid fa-plane"></i></span>
+                                @item.ArrivalIATA
+                            </div>
+                            <div class="airline">@item.AirlineName</div>
+                        </div>
+                        
+                        <div class="customer-info">
+                            <div class="avatar">
+                                <i class="fa-solid fa-user-tie" style="color: #94A3B8;"></i>
+                            </div>
+                            <div class="customer-text">
+                                <p class="customer-name">@item.CustomerName</p>
+                                <p class="customer-sub">@item.CustomerEmail</p>
+                            </div>
+                        </div>
+
+                        <div class="flight-date">
+                            <span class="icon-date" style="margin-right: 6px;"><i class="fa-regular fa-calendar-days"></i></span>
+                            Khởi hành: @item.FlightDateFormatted
+                        </div>
+                    </div>
+
+                    <div class="card-divider"></div>
+
+                    <div class="card-footer">
+                        <div class="price">@item.TotalAmountFormatted</div>
+                        <div class="arrow-indicator"><i class="fa-solid fa-arrow-right-long"></i></div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button type="button" class="quick-btn view-btn" title="Xem nhanh" onclick="event.stopPropagation(); openDrawer(@item.OrderId)">
+                            <i class="fa-regular fa-eye" style="color: #3B82F6;"></i>
+                        </button>
+                        
+                        <button type="button" class="quick-btn edit-btn" title="Chỉnh sửa chi tiết" onclick="event.stopPropagation(); location.href='/Staff/OrderManagement/Edit/@item.OrderId'">
+                            <i class="fa-solid fa-pen-to-square" style="color: #F59E0B;"></i>
+                        </button>
+                        
+                        @if (item.CanCancel)
+                        {
+                            <button type="button" class="quick-btn cancel-btn" title="Hủy đơn" onclick="event.stopPropagation(); cancelOrder(@item.OrderId)">
+                                <i class="fa-solid fa-ban" style="color: #EF4444;"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="om-pagination-wrapper">
+            <button type="button" class="page-btn" onclick="changePage(@(Model.PageIndex - 1))" @(Model.PageIndex <= 1 ? "disabled" : "")>
+                <i class="fa-solid fa-chevron-left" style="margin-right: 4px;"></i> Trước
+            </button>
+
+            <div class="page-info">
+                Trang <span class="current-page">@Model.PageIndex</span> / @Model.TotalPages
+            </div>
+
+            <button type="button" class="page-btn" onclick="changePage(@(Model.PageIndex + 1))" @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")>
+                Sau <i class="fa-solid fa-chevron-right" style="margin-left: 4px;"></i>
+            </button>
+        </div>
+    }
+
+    <div class="om-drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="om-drawer" id="drawerPanel">
+        <div id="drawerContent"></div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/Staff/Sales/OrderManagement.js"></script>

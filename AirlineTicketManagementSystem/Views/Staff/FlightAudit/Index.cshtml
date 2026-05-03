@@ -1,0 +1,169 @@
+﻿@{
+    Layout = "~/Views/Staff/Shared/StaffLayout.cshtml";
+    ViewData["Title"] = "Quản lý & Nhật ký Chuyến bay";
+}
+
+<link rel="stylesheet" href="~/css/Staff/FlightAudit/FlightAudit.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="fintech-container bento-layout">
+    <header class="bento-hero-grid">
+        <div class="card bento-card hero-card">
+            <div class="card-header-flex">
+                <h2 class="card-label">Tỷ lệ đúng giờ (On-time)</h2>
+                <div class="trend-badge positive"><i class="fas fa-arrow-up"></i> Tốt</div>
+            </div>
+            <div class="hero-value" id="stat-ontime">
+                <span class="skeleton skeleton-text" style="width: 120px; height: 64px;"></span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progress-ontime"></div></div>
+            <p class="hero-subtext">Dựa trên tổng số chuyến bay cất cánh hôm nay</p>
+        </div>
+        
+        <div class="bento-small-grid">
+            <div class="card bento-card secondary-card">
+                <div class="icon-wrapper bg-blue"><i class="fas fa-plane-departure"></i></div>
+                <div>
+                    <h2 class="card-label">Tổng chuyến</h2>
+                    <div class="sec-value" id="stat-total"><span class="skeleton skeleton-text" style="width: 50px;"></span></div>
+                </div>
+            </div>
+            <div class="card bento-card secondary-card">
+                <div class="icon-wrapper bg-orange"><i class="fas fa-clock"></i></div>
+                <div>
+                    <h2 class="card-label">Trễ chuyến</h2>
+                    <div class="sec-value text-warning" id="stat-delay"><span class="skeleton skeleton-text" style="width: 50px;"></span></div>
+                </div>
+            </div>
+            <div class="card bento-card secondary-card">
+                <div class="icon-wrapper bg-red"><i class="fas fa-times-circle"></i></div>
+                <div>
+                    <h2 class="card-label">Hủy chuyến</h2>
+                    <div class="sec-value text-error" id="stat-cancel"><span class="skeleton skeleton-text" style="width: 50px;"></span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content-grid">
+        <main class="card bento-card audit-module">
+            <div class="module-header">
+                <div>
+                    <h1 class="page-title">Nhật ký thay đổi</h1>
+                    <p class="page-subtitle">Theo dõi lịch sử cập nhật trạng thái chuyến bay</p>
+                </div>
+                <div class="filter-bar">
+                    <div class="input-icon">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchFlight" placeholder="Tìm mã chuyến bay..." />
+                    </div>
+                    <input type="date" id="filterDate" class="input-ghost" />
+                    <button class="btn btn-ghost" id="btnRefresh" title="Làm mới"><i class="fas fa-sync-alt"></i></button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="fintech-table">
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Chuyến bay</th>
+                            <th>Trạng thái & Lịch trình</th>
+                            <th>Người cập nhật</th>
+                            <th class="text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditLogBody">
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <h3>Chưa có thay đổi nào</h3>
+                    <p>Hệ thống đang hoạt động ổn định. Chưa có chuyến bay nào bị thay đổi lịch trình hôm nay.</p>
+                </div>
+            </div>
+            <div class="pagination-container" id="pagination"></div>
+        </main>
+
+        <aside class="sidebar-layout">
+            <div class="card bento-card glass-panel alert-module">
+                <div class="panel-header">
+                    <h2 class="section-title"><i class="fas fa-server"></i> Trạng thái hệ thống</h2>
+                    <span class="live-indicator"></span>
+                </div>
+                <div id="alertContainer" class="alert-container">
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <button class="btn btn-primary fab-button" id="btnOpenUpdateModal">
+        <i class="fas fa-edit"></i> <span>Cập nhật nhanh</span>
+    </button>
+</div>
+
+<div class="modal-overlay" id="statusModal">
+    <div class="modal-surface">
+        <div class="modal-header">
+            <div>
+                <h2>Cập nhật chuyến bay</h2>
+                <p class="modal-subtitle">Tìm kiếm và thay đổi trạng thái</p>
+            </div>
+            <button class="btn-icon close-modal"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="statusUpdateForm">
+            <div class="modal-body">
+                <div class="form-group search-flight-group">
+                    <label>Tra cứu chuyến bay <span class="text-error">*</span></label>
+                    <div class="input-action-group">
+                        <i class="fas fa-plane input-prefix"></i>
+                        <input type="number" id="field-flightId" required placeholder="Nhập ID (VD: 103)..." />
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnCheckFlight">Kiểm tra</button>
+                    </div>
+                </div>
+
+                <div id="flightPreviewCard" class="flight-preview-card hidden">
+                    <div class="preview-header">
+                        <span class="preview-badge" id="preview-status">Đang tải...</span>
+                        <span class="preview-flight" id="preview-number">VN-XXX</span>
+                    </div>
+                    <div class="preview-body">
+                        <div><small>Giờ bay hiện tại:</small><br><strong id="preview-time">--:--</strong></div>
+                        <div><small>Cổng ra (Gate):</small><br><strong id="preview-gate">--</strong></div>
+                    </div>
+                </div>
+
+                <div class="form-row-2col mt-16">
+                    <div class="form-group">
+                        <label>Trạng thái mới</label>
+                        <select id="field-newStatus" required>
+                            <option value="Đúng giờ">Đúng giờ (On-time)</option>
+                            <option value="Trễ">Trễ chuyến (Delayed)</option>
+                            <option value="Hủy">Hủy chuyến (Cancelled)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cổng ra (Gate)</label>
+                        <input type="text" id="field-newGate" placeholder="B2, G4..." />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Giờ bay dự kiến (Nếu trễ)</label>
+                    <input type="datetime-local" id="field-newTime" />
+                </div>
+
+                <div class="form-group">
+                    <label>Lý do thay đổi <span class="text-error">*</span></label>
+                    <textarea id="field-reason" rows="3" required placeholder="Nhập ít nhất 10 ký tự giải thích lý do..." minlength="10"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost close-modal">Hủy bỏ</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitUpdate">Xác nhận cập nhật</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="~/js/Staff/FlightAudit/FlightAudit.js"></script>
